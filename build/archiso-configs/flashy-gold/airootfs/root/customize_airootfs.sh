@@ -17,6 +17,26 @@ ln -sf /usr/share/zoneinfo/UTC /etc/localtime
 # Set hostname
 echo "flashy-live" > /etc/hostname
 
+# CRITICAL: Configure pacman mirrors for live environment
+# This is needed for the installer to work!
+cat > /etc/pacman.d/mirrorlist << 'MIRROREOF'
+##
+## Arch Linux repository mirrorlist for Flashy OS
+##
+
+## Arizona (Primary)
+Server = https://mirror.arizona.edu/archlinux/$repo/os/$arch
+
+## United States
+Server = https://mirrors.kernel.org/archlinux/$repo/os/$arch
+Server = https://mirror.rackspace.com/archlinux/$repo/os/$arch
+Server = https://mirrors.mit.edu/archlinux/$repo/os/$arch
+Server = https://mirrors.ocf.berkeley.edu/archlinux/$repo/os/$arch
+
+## Worldwide
+Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch
+MIRROREOF
+
 # Enable services
 systemctl enable NetworkManager
 systemctl enable bluetooth
