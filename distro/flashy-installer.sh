@@ -1255,26 +1255,45 @@ install_base_system() {
     # Step 1: Install base packages
     current_step=$((current_step + 1))
     echo -e "${AMBER}[$current_step/$total_steps]${RESET} Installing base packages..."
-    pacstrap -K /mnt base base-devel linux linux-firmware linux-headers \
+    echo ""
+    echo -e "${DIM}This may take several minutes. Downloading packages...${RESET}"
+    echo ""
+    
+    # Run pacstrap with visible output (don't hide errors!)
+    if ! pacstrap -K /mnt base base-devel linux linux-firmware linux-headers \
         grub efibootmgr networkmanager \
         vim nano git wget curl \
         sudo man-db man-pages \
         amd-ucode intel-ucode \
-        btrfs-progs dosfstools e2fsprogs ntfs-3g 2>&1 | \
-        while read line; do
-            echo -ne "${DIM}Installing packages... [$current_step/$total_steps]${RESET}\r"
-        done
+        btrfs-progs dosfstools e2fsprogs ntfs-3g; then
+        echo ""
+        echo -e "${RED}✗ ERROR: pacstrap failed!${RESET}"
+        echo "The base system installation did not complete."
+        echo ""
+        echo "Common causes:"
+        echo "  - Network connection timeout or failure"
+        echo "  - Package mirror is down or unreachable"
+        echo "  - Insufficient disk space on /mnt"
+        echo "  - Corrupted package database"
+        echo ""
+        echo "Suggestions:"
+        echo "  1. Check internet: ping -c 3 archlinux.org"
+        echo "  2. Update mirrors: reflector --latest 5 --sort rate --save /etc/pacman.d/mirrorlist"
+        echo "  3. Check disk space: df -h /mnt"
+        echo ""
+        read -p "Press Enter to return to main menu..."
+        return 1
+    fi
+    
+    echo ""
+    echo -e "${GREEN}✓${RESET} Base packages installed successfully"
+    echo ""
     
     # Verify base system was installed
     if [ ! -f /mnt/bin/bash ] && [ ! -f /mnt/usr/bin/bash ]; then
         echo ""
-        echo -e "${RED}✗ ERROR: Base system installation failed!${RESET}"
-        echo "Critical files are missing from /mnt"
-        echo ""
-        echo "Possible causes:"
-        echo "  - Network connection issues"
-        echo "  - Mirror problems"
-        echo "  - Disk space issues"
+        echo -e "${RED}✗ ERROR: Base system verification failed!${RESET}"
+        echo "Bash is missing from /mnt - installation incomplete"
         echo ""
         read -p "Press Enter to return to main menu..."
         return 1
