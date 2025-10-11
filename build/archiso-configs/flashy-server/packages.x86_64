@@ -1,0 +1,119 @@
+# Flashy OS Server Edition - Package List
+# Minimal headless system for servers and mining nodes
+
+# ===== BASE SYSTEM =====
+base
+linux
+linux-firmware
+linux-headers
+
+# Live system essentials
+archiso
+mkinitcpio
+mkinitcpio-archiso
+arch-install-scripts
+
+# CPU microcode
+amd-ucode
+intel-ucode
+
+# Bootloader
+grub
+efibootmgr
+syslinux
+memtest86+
+
+# File systems
+btrfs-progs
+dosfstools
+e2fsprogs
+exfatprogs
+ntfs-3g
+xfsprogs
+
+# Networking
+networkmanager
+dhcpcd
+iwd
+wpa_supplicant
+openssh
+
+# System utilities
+base-devel
+git
+wget
+curl
+rsync
+htop
+tmux
+vim
+nano
+less
+man-db
+man-pages
+sudo
+
+# Compression
+unzip
+zip
+p7zip
+
+# Monitoring
+iotop
+nethogs
+iftop
+
+# ===== WEB3 & MINING =====
+go-ipfs
+ipfs-update
+
+# Mining tools (to be added as custom packages)
+# xmrig - Monero CPU mining
+# ethminer - Ethereum mining
+# Custom flashy-miner package
+
+# ===== DEVELOPMENT =====
+python
+python-pip
+nodejs
+npm
+rust
+go
+
+# ===== DATABASE =====
+postgresql
+redis
+
+# ===== WEB SERVER =====
+nginx
+certbot
+certbot-nginx
+
+# ===== CONTAINERS =====
+docker
+docker-compose
+
+# ===== SECURITY =====
+ufw
+fail2ban
+wireguard-tools
+
+# ===== MONITORING =====
+prometheus
+grafana
+
+# ===== BACKUP =====
+rsync
+borgbackup
+rclone
+
+# ===== SYSTEM =====
+smartmontools
+lm_sensors
+
+# ===== MULTIMEDIA (for [as] command) =====
+mpv
+ffmpeg
+
+# GUI installer
+yad

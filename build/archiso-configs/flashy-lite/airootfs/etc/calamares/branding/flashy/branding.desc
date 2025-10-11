@@ -1,0 +1,27 @@
+---
+componentName: flashy
+
+strings:
+  productName: "Flashy OS"
+  shortProductName: "Flashy"
+  version: "2025"
+  shortVersion: "2025"
+  versionedName: "Flashy OS 2025"
+  shortVersionedName: "Flashy 2025"
+  bootloaderEntryName: "Flashy"
+  productUrl: "https://github.com/flashy-os"
+  supportUrl: "https://github.com/flashy-os/flashy/issues"
+  releaseNotesUrl: "https://github.com/flashy-os/flashy/releases"
+
+images:
+  productLogo: "flashy-logo.png"
+  productIcon: "flashy-icon.png"
+  productWelcome: "flashy-welcome.png"
+
+slideshow: "show.qml"
+
+style:
+  sidebarBackground: "#2C2C2C"
+  sidebarText: "#FFFFFF"
+  sidebarTextSelect: "#00FF00"
+  sidebarTextHighlight: "#00FF00"

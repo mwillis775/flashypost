@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Install Flashy OS
+Comment=Install Flashy OS to your computer (GUI)
+Exec=sudo -E /usr/local/bin/flashy-installer-gui.sh
+Icon=system-software-install
+Terminal=false
+Categories=System;Settings;
+Keywords=install;installer;setup;flashy;
+X-GNOME-UsesNotifications=true

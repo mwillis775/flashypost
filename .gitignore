@@ -1,0 +1,30 @@
+# Build outputs
+build/output/
+*.iso
+
+# VM files
+build/vms/*/disk.qcow2
+build/vms/*/disk.qcow2.*
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Docker volumes
+build/work/
+
+# Logs
+*.log
+
+# Cache
+__pycache__/
+*.pyc
+.cache/
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace

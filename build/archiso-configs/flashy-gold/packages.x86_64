@@ -1,0 +1,324 @@
+# Flashy OS Gold Edition - Package List
+# Full-featured desktop with everything included
+
+# ===== BASE SYSTEM =====
+base
+linux
+linux-firmware
+linux-headers
+
+# Live system essentials
+archiso
+mkinitcpio
+mkinitcpio-archiso
+arch-install-scripts
+
+# CPU microcode
+amd-ucode
+intel-ucode
+
+# Bootloader
+grub
+efibootmgr
+os-prober
+syslinux
+memtest86+
+
+# File systems
+btrfs-progs
+dosfstools
+e2fsprogs
+exfatprogs
+f2fs-tools
+ntfs-3g
+xfsprogs
+jfsutils
+
+# Networking
+networkmanager
+network-manager-applet
+nm-connection-editor
+dhcpcd
+iwd
+wpa_supplicant
+bluez
+bluez-utils
+wireguard-tools
+
+# System utilities
+base-devel
+git
+wget
+curl
+rsync
+unzip
+zip
+p7zip
+unrar
+htop
+btop
+fastfetch
+tmux
+screen
+vim
+neovim
+nano
+man-db
+man-pages
+sudo
+openssh
+
+# ===== GNOME DESKTOP =====
+gnome
+gnome-extra
+gdm
+
+# Additional GNOME tools
+gnome-tweaks
+gnome-shell-extensions
+dconf-editor
+
+# Software center
+gnome-software
+packagekit
+flatpak
+
+# Desktop themes
+papirus-icon-theme
+breeze-gtk
+breeze-icons
+
+# GUI installer
+yad
+
+# ===== HYPRLAND (Wayland Compositor) =====
+hyprland
+hyprpaper
+hyprlock
+hypridle
+xdg-desktop-portal-hyprland
+waybar
+wofi
+dunst
+kitty
+swayidle
+swaylock
+grim
+slurp
+wl-clipboard
+brightnessctl
+playerctl
+pavucontrol
+qt5-wayland
+qt6-wayland
+
+# Fonts
+ttf-dejavu
+ttf-liberation
+ttf-hack
+ttf-fira-code
+ttf-jetbrains-mono
+noto-fonts
+noto-fonts-emoji
+noto-fonts-cjk
+ttf-cascadia-code
+ttf-ubuntu-font-family
+
+# Audio
+pipewire
+pipewire-alsa
+pipewire-pulse
+pipewire-jack
+wireplumber
+pavucontrol
+helvum
+
+# ===== APPLICATIONS =====
+
+# Web browsers
+firefox
+
+# Terminals
+alacritty
+kitty
+gnome-terminal
+
+# File managers
+nautilus
+thunar
+dolphin
+
+# Archive tools
+file-roller
+ark
+
+# Text editors
+gedit
+kate
+
+# PDF viewers
+evince
+okular
+
+# Image viewers
+eog
+gwenview
+
+# Graphics & Creative
+gimp
+inkscape
+krita
+
+# Media players
+vlc
+mpv
+ffmpeg
+ffmpegthumbnailer
+rhythmbox
+audacity
+kdenlive
+obs-studio
+
+# Office suite
+libreoffice-fresh
+
+# Development languages
+python
+python-pip
+nodejs
+npm
+rust
+go
+jdk-openjdk
+gcc
+clang
+cmake
+make
+gdb
+git-lfs
+github-cli
+
+# Containers & VMs
+docker
+docker-compose
+virtualbox
+virtualbox-host-modules-arch
+
+# Databases
+postgresql
+mariadb
+sqlite
+redis
+
+# Gaming
+steam
+lutris
+wine
+wine-mono
+wine-gecko
+winetricks
+gamemode
+lib32-gamemode
+mangohud
+lib32-mangohud
+retroarch
+dolphin-emu
+blender
+
+# Creative & CAD
+darktable
+rawtherapee
+freecad
+openscad
+handbrake
+
+# Communication
+discord
+telegram-desktop
+
+# Web3/IPFS
+go-ipfs
+
+# System monitoring
+htop
+btop
+nvtop
+iotop
+nethogs
+
+# Disk utilities
+gparted
+gnome-disk-utility
+baobab
+file-roller
+ark
+
+# Multiplexers
+tmux
+screen
+zellij
+
+# Network tools
+nmap
+wireshark-qt
+traceroute
+mtr
+speedtest-cli
+
+# Downloads
+transmission-gtk
+qbittorrent
+aria2
+
+# Security
+keepassxc
+bitwarden
+rclone
+syncthing
+timeshift
+rsync
+borgbackup
+ufw
+fail2ban
+firejail
+apparmor
+clamav
+
+# Power management
+tlp
+powertop
+thermald
+
+# Device mounting
+gvfs
+gvfs-mtp
+gvfs-gphoto2
+gvfs-smb
+gvfs-nfs
+udisks2
+udiskie
+xdg-user-dirs
+xdg-utils
+xdg-desktop-portal
+xdg-desktop-portal-gnome
+
+# Printing & Scanning
+cups
+hplip
+system-config-printer
+sane
+simple-scan
+
+# Virtualization
+virt-manager
+qemu-full
+libvirt
+ebtables
+dnsmasq
+
+# 32-bit gaming libs
+lib32-mesa
+lib32-vulkan-icd-loader
+lib32-vulkan-intel
+lib32-vulkan-radeon
+lib32-nvidia-utils

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Install Flashy OS (Terminal)
+Comment=Install Flashy OS using terminal interface
+Exec=sudo /usr/local/bin/flashy-installer.sh
+Icon=utilities-terminal
+Terminal=true
+Categories=System;Settings;
+Keywords=install;installer;setup;flashy;terminal;cli;

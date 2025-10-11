@@ -1,0 +1,44 @@
+# Flashy Terminal - XFWM4 Window Manager Theme
+# Fallout terminal aesthetic with dark green colors
+
+# Active window
+active_text_color=#00ff41
+active_text_shadow_color=#000000
+
+# Inactive window
+inactive_text_color=#007722
+inactive_text_shadow_color=#000000
+
+# Title font
+title_vertical_offset_active=2
+title_vertical_offset_inactive=2
+title_shadow_active=true
+title_shadow_inactive=true
+
+# Border colors
+frame_border_top=1
+frame_border_bottom=4
+frame_border_left=1
+frame_border_right=1
+
+# Button layout
+button_layout=O|HMC
+button_offset=2
+button_spacing=2
+
+# Maximized window
+maximized_offset=0
+
+# Shadows
+shadow_delta_height=2
+shadow_delta_width=0
+shadow_delta_x=0
+shadow_delta_y=-10
+shadow_opacity=50
+
+# Full width title
+full_width_title=true
+
+# Placement
+placement_ratio=20
+placement_mode=center
