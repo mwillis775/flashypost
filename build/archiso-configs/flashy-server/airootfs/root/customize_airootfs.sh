@@ -37,15 +37,14 @@ Server = https://mirrors.ocf.berkeley.edu/archlinux/$repo/os/$arch
 Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch
 MIRROREOF
 
+# Initialize pacman keyring (CRITICAL for package installation)
+pacman-key --init
+pacman-key --populate archlinux
+
 # Enable services
 systemctl enable NetworkManager
-systemctl enable bluetooth
-systemctl enable lightdm
 
-# Enable PipeWire audio (replaces PulseAudio)
-systemctl --global enable pipewire.socket
-systemctl --global enable pipewire-pulse.socket
-systemctl --global enable wireplumber.service
+# Note: Server edition is headless - no display manager, bluetooth, or audio
 
 # Configure skeleton files BEFORE creating the user
 # Add bash aliases for easy access
@@ -57,41 +56,44 @@ alias flashy-install='sudo flashy-installer.sh'
 alias install-flashy='sudo flashy-installer.sh'
 BASHEOF
 
-# Configure terminal colors
+# Configure terminal colors (Alacritty TOML format)
 mkdir -p /etc/skel/.config/alacritty
-cat > /etc/skel/.config/alacritty/alacritty.yml << 'EOF'
-colors:
-  primary:
-    background: '#001100'
-    foreground: '#00ff41'
-  
-  normal:
-    black:   '#001100'
-    red:     '#ff0000'
-    green:   '#00ff41'
-    yellow:  '#ffb000'
-    blue:    '#0088ff'
-    magenta: '#bb00ff'
-    cyan:    '#00ffff'
-    white:   '#00cc33'
+cat > /etc/skel/.config/alacritty/alacritty.toml << 'EOF'
+# Flashy OS Terminal Theme - Green CRT Aesthetic
 
-  bright:
-    black:   '#008822'
-    red:     '#ff5555'
-    green:   '#00ff41'
-    yellow:  '#ffcc00'
-    blue:    '#4488ff'
-    magenta: '#dd44ff'
-    cyan:    '#88ffff'
-    white:   '#00ff41'
+[colors.primary]
+background = "#001100"
+foreground = "#00ff41"
 
-font:
-  normal:
-    family: "JetBrains Mono"
-  size: 12.0
+[colors.normal]
+black   = "#001100"
+red     = "#ff0000"
+green   = "#00ff41"
+yellow  = "#ffb000"
+blue    = "#0088ff"
+magenta = "#bb00ff"
+cyan    = "#00ffff"
+white   = "#00cc33"
 
-window:
-  opacity: 0.95
+[colors.bright]
+black   = "#008822"
+red     = "#ff5555"
+green   = "#00ff41"
+yellow  = "#ffcc00"
+blue    = "#4488ff"
+magenta = "#dd44ff"
+cyan    = "#88ffff"
+white   = "#00ff41"
+
+[font]
+size = 12.0
+
+[font.normal]
+family = "Share Tech Mono"
+style = "Regular"
+
+[window]
+opacity = 0.95
 EOF
 
 # Set up XFCE with Flashy theme
@@ -103,7 +105,7 @@ cat > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-terminal.xml << '
 <channel name="xfce4-terminal" version="1.0">
   <property name="color-background" type="string" value="#001100"/>
   <property name="color-foreground" type="string" value="#00ff41"/>
-  <property name="font-name" type="string" value="JetBrains Mono 11"/>
+  <property name="font-name" type="string" value="Share Tech Mono 11"/>
   <property name="background-darkness" type="double" value="0.95"/>
 </channel>
 EOF

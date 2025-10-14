@@ -32,6 +32,8 @@ exfatprogs
 f2fs-tools
 ntfs-3g
 xfsprogs
+parted
+lvm2
 
 # Networking
 networkmanager

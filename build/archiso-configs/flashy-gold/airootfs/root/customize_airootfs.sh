@@ -37,6 +37,10 @@ Server = https://mirrors.ocf.berkeley.edu/archlinux/$repo/os/$arch
 Server = https://geo.mirror.pkgbuild.com/$repo/os/$arch
 MIRROREOF
 
+# Initialize pacman keyring (CRITICAL for package installation)
+pacman-key --init
+pacman-key --populate archlinux
+
 # Enable services
 systemctl enable NetworkManager
 systemctl enable bluetooth
@@ -57,41 +61,44 @@ alias flashy-install='sudo flashy-installer.sh'
 alias install-flashy='sudo flashy-installer.sh'
 BASHEOF
 
-# Configure terminal colors
+# Configure terminal colors (Alacritty TOML format)
 mkdir -p /etc/skel/.config/alacritty
-cat > /etc/skel/.config/alacritty/alacritty.yml << 'EOF'
-colors:
-  primary:
-    background: '#001100'
-    foreground: '#00ff41'
-  
-  normal:
-    black:   '#001100'
-    red:     '#ff0000'
-    green:   '#00ff41'
-    yellow:  '#ffb000'
-    blue:    '#0088ff'
-    magenta: '#bb00ff'
-    cyan:    '#00ffff'
-    white:   '#00cc33'
+cat > /etc/skel/.config/alacritty/alacritty.toml << 'EOF'
+# Flashy OS Terminal Theme - Green CRT Aesthetic
 
-  bright:
-    black:   '#008822'
-    red:     '#ff5555'
-    green:   '#00ff41'
-    yellow:  '#ffcc00'
-    blue:    '#4488ff'
-    magenta: '#dd44ff'
-    cyan:    '#88ffff'
-    white:   '#00ff41'
+[colors.primary]
+background = "#001100"
+foreground = "#00ff41"
 
-font:
-  normal:
-    family: "JetBrains Mono"
-  size: 12.0
+[colors.normal]
+black   = "#001100"
+red     = "#ff0000"
+green   = "#00ff41"
+yellow  = "#ffb000"
+blue    = "#0088ff"
+magenta = "#bb00ff"
+cyan    = "#00ffff"
+white   = "#00cc33"
 
-window:
-  opacity: 0.95
+[colors.bright]
+black   = "#008822"
+red     = "#ff5555"
+green   = "#00ff41"
+yellow  = "#ffcc00"
+blue    = "#4488ff"
+magenta = "#dd44ff"
+cyan    = "#88ffff"
+white   = "#00ff41"
+
+[font]
+size = 12.0
+
+[font.normal]
+family = "Share Tech Mono"
+style = "Regular"
+
+[window]
+opacity = 0.95
 EOF
 
 # Set up XFCE with Flashy theme
@@ -132,13 +139,13 @@ cat > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml << 'E
 </channel>
 EOF
 
-# GTK Theme Settings (Fallout terminal aesthetic)
+# GTK Theme Settings (Flashy terminal aesthetic)
 mkdir -p /etc/skel/.config/gtk-3.0
 cat > /etc/skel/.config/gtk-3.0/settings.ini << 'EOF'
 [Settings]
 gtk-theme-name=Adwaita-dark
 gtk-icon-theme-name=Papirus-Dark
-gtk-font-name=JetBrains Mono 10
+gtk-font-name=Share Tech Mono 10
 gtk-cursor-theme-name=Adwaita
 gtk-cursor-theme-size=24
 gtk-toolbar-style=GTK_TOOLBAR_ICONS
@@ -154,16 +161,58 @@ gtk-xft-rgba=rgb
 gtk-application-prefer-dark-theme=1
 EOF
 
+# Custom GTK3 CSS for Flashy green theme
+mkdir -p /etc/skel/.config/gtk-3.0
+cat > /etc/skel/.config/gtk-3.0/gtk.css << 'EOF'
+/* Flashy OS - Terminal Green Theme */
+@define-color theme_fg_color #00ff41;
+@define-color theme_bg_color #001100;
+@define-color theme_selected_bg_color #00cc33;
+@define-color theme_selected_fg_color #000000;
+
+/* Terminal green accents for buttons and selections */
+button:hover {
+    background-color: #00331100;
+    border-color: #00ff41;
+}
+
+selection {
+    background-color: #00cc33;
+    color: #000000;
+}
+
+/* Scrollbars in green */
+scrollbar slider {
+    background-color: #00cc33;
+}
+
+scrollbar slider:hover {
+    background-color: #00ff41;
+}
+EOF
+
 # GTK4 Settings
 mkdir -p /etc/skel/.config/gtk-4.0
 cat > /etc/skel/.config/gtk-4.0/settings.ini << 'EOF'
 [Settings]
 gtk-theme-name=Adwaita-dark
 gtk-icon-theme-name=Papirus-Dark
-gtk-font-name=JetBrains Mono 10
+gtk-font-name=Share Tech Mono 10
 gtk-cursor-theme-name=Adwaita
 gtk-cursor-theme-size=24
 gtk-application-prefer-dark-theme=1
+EOF
+
+# Custom GTK4 CSS for Flashy green theme
+cat > /etc/skel/.config/gtk-4.0/gtk.css << 'EOF'
+/* Flashy OS - Terminal Green Theme for GTK4 */
+@define-color accent_bg_color #00cc33;
+@define-color accent_fg_color #000000;
+@define-color accent_color #00ff41;
+
+window {
+    font-family: "Share Tech Mono";
+}
 EOF
 
 # XFCE Window Manager theme (for window borders)
@@ -172,7 +221,7 @@ cat > /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml << 'EOF'
 <channel name="xfwm4" version="1.0">
   <property name="general" type="empty">
     <property name="theme" type="string" value="Flashy-Terminal"/>
-    <property name="title_font" type="string" value="JetBrains Mono Bold 10"/>
+    <property name="title_font" type="string" value="Share Tech Mono Bold 10"/>
     <property name="button_layout" type="string" value="O|SHMC"/>
     <property name="cycle_minimum" type="bool" value="true"/>
     <property name="click_to_focus" type="bool" value="true"/>
@@ -300,6 +349,9 @@ EOF
 cp /root/flashy-installer.sh /usr/local/bin/flashy-installer 2>/dev/null || true
 chmod +x /usr/local/bin/flashy-installer 2>/dev/null || true
 
+# Make flashy-installer-gui executable
+chmod +x /usr/local/bin/flashy-installer-gui 2>/dev/null || true
+
 # Make flashy-welcome executable
 chmod +x /usr/local/bin/flashy-welcome
 
@@ -313,7 +365,7 @@ cat > /etc/motd << 'EOF'
      └──────────────┘
     F L A S H Y  O S
     
-Welcome to Flashy OS Lite!
+Welcome to Flashy OS Gold!
 Type 'flashy-welcome' to begin.
 
 EOF
@@ -327,6 +379,21 @@ mkdir -p /home/flashy/Desktop
 cp /usr/share/applications/flashy-installer.desktop /home/flashy/Desktop/
 chmod +x /home/flashy/Desktop/flashy-installer.desktop
 chown -R flashy:flashy /home/flashy/Desktop
+
+# Auto-launch GUI installer on first login (Gold edition only)
+mkdir -p /home/flashy/.config/autostart
+cat > /home/flashy/.config/autostart/flashy-installer.desktop << 'AUTOSTART_EOF'
+[Desktop Entry]
+Type=Application
+Name=Flashy Installer
+Comment=Launch the Flashy OS installer GUI
+Exec=/usr/local/bin/flashy-installer-gui
+Terminal=false
+Hidden=false
+NoDisplay=false
+X-GNOME-Autostart-enabled=true
+AUTOSTART_EOF
+chown -R flashy:flashy /home/flashy/.config
 
 # Allow wheel group to sudo without password (for live environment)
 echo "%wheel ALL=(ALL:ALL) NOPASSWD: ALL" >> /etc/sudoers

@@ -27,6 +27,10 @@ ADDITIONAL_USERS=()
 ENABLE_WEB3=true
 ENABLE_MINING=false
 
+# Automation
+AUTO_MODE=false
+AUTO_CONFIG=""
+
 # Network configuration
 NETWORK_TYPE="dhcp"
 STATIC_IP=""
@@ -52,6 +56,121 @@ HARDWARE_GPU_TYPE=""
 HARDWARE_IS_UEFI=false
 BEST_DE_RECOMMENDATION=""
 BEST_PARTITION_RECOMMENDATION=""
+
+# ========================================
+# UTILITY HELPERS
+# ========================================
+
+usage() {
+    cat << 'EOF'
+Flashy OS Installer
+
+Usage:
+  flashy-installer.sh            # Interactive mode
+  flashy-installer.sh --config <file>
+                                  # Unattended install using config file
+
+Options:
+  --config <file>   Path to shell script exporting installer variables
+  --help, -h        Show this help message
+EOF
+}
+
+load_auto_config() {
+    local config_path="$1"
+
+    if [[ -z "$config_path" ]]; then
+        echo "Error: --config requires a file path" >&2
+        exit 1
+    fi
+
+    if [[ ! -f "$config_path" ]]; then
+        echo "Error: Config file not found: $config_path" >&2
+        exit 1
+    fi
+
+    # shellcheck source=/dev/null
+    source "$config_path"
+}
+
+validate_auto_config() {
+    local missing=()
+    local required_vars=(
+        INSTALL_DISK
+        INSTALL_EDITION
+        DESKTOP_ENV
+        PARTITION_SCHEME
+        BOOTLOADER
+        HOSTNAME
+        USERNAME
+        USER_PASSWORD
+    )
+
+    for var in "${required_vars[@]}"; do
+        if [[ -z "${!var:-}" ]]; then
+            missing+=("$var")
+        fi
+    done
+
+    if (( ${#missing[@]} > 0 )); then
+        echo "Error: Missing required config values: ${missing[*]}" >&2
+        exit 1
+    fi
+
+    if [[ ! -b "/dev/$INSTALL_DISK" ]]; then
+        echo "Error: Target disk /dev/$INSTALL_DISK not found" >&2
+        exit 1
+    fi
+
+    case "$INSTALL_EDITION" in
+        server|lite|gold) ;;
+        *)
+            echo "Error: Unsupported edition '$INSTALL_EDITION'" >&2
+            exit 1
+            ;;
+    esac
+
+    case "$PARTITION_SCHEME" in
+        auto|btrfs) ;;
+        manual)
+            echo "Error: Manual partitioning is not supported in unattended mode" >&2
+            exit 1
+            ;;
+        *)
+            echo "Error: Unsupported partition scheme '$PARTITION_SCHEME'" >&2
+            exit 1
+            ;;
+    esac
+
+    case "$BOOTLOADER" in
+        grub) ;;
+        *)
+            echo "Warning: Bootloader '$BOOTLOADER' not supported. Falling back to GRUB." >&2
+            BOOTLOADER="grub"
+            ;;
+    esac
+
+    # Default optional values
+    if ! declare -p POST_INSTALL_OPTIONS &>/dev/null; then
+        POST_INSTALL_OPTIONS=()
+    fi
+
+    ENABLE_WEB3=${ENABLE_WEB3:-false}
+    if [[ "$ENABLE_WEB3" != "true" ]]; then
+        ENABLE_WEB3=false
+    fi
+
+    ENABLE_MINING=${ENABLE_MINING:-false}
+    if [[ "$ENABLE_MINING" != "true" ]]; then
+        ENABLE_MINING=false
+    fi
+    USER_HAS_SUDO=${USER_HAS_SUDO:-true}
+    USER_AUTOLOGIN=${USER_AUTOLOGIN:-false}
+    NETWORK_TYPE=${NETWORK_TYPE:-"dhcp"}
+    TIMEZONE=${TIMEZONE:-"UTC"}
+    LOCALE=${LOCALE:-"en_US.UTF-8"}
+    KEYMAP=${KEYMAP:-"us"}
+}
 
 # ========================================
 # HARDWARE DETECTION
@@ -127,7 +246,11 @@ show_hardware_summary() {
 
 show_flashy() {
     local message="$1"
-    clear
+    if [ "$AUTO_MODE" = true ] || [ ! -t 1 ]; then
+        echo ""
+    else
+        clear
+    fi
     
     # Animated border effect
     echo -e "${CYAN}╔═══════════════════════════════════════════════════════════════════════════╗${RESET}"
@@ -1203,6 +1326,15 @@ flashy_confirm_install() {
 
 partition_disk() {
     show_flashy "Partitioning /dev/$INSTALL_DISK... Stand by!"
+
+    # Ensure previous mounts are clean
+    umount -R /mnt 2>/dev/null || true
+
+    if [ "$PARTITION_SCHEME" = "manual" ]; then
+        show_flashy "Manual partitioning selected. Please prepare /mnt manually and then rerun the installer."
+        echo "Manual mode is not automated yet. Aborting to keep your data safe."
+        exit 1
+    fi
     
     # Create GPT partition table
     parted -s /dev/$INSTALL_DISK mklabel gpt
@@ -1216,25 +1348,42 @@ partition_disk() {
     
     sleep 2
     show_flashy "Disk partitioned! Creating filesystems..."
-    
-    # Format partitions
+
     if [[ "$INSTALL_DISK" =~ "nvme" ]]; then
-        mkfs.fat -F32 /dev/${INSTALL_DISK}p1
-        mkfs.ext4 -F /dev/${INSTALL_DISK}p2
         BOOT_PART="/dev/${INSTALL_DISK}p1"
         ROOT_PART="/dev/${INSTALL_DISK}p2"
     else
-        mkfs.fat -F32 /dev/${INSTALL_DISK}1
-        mkfs.ext4 -F /dev/${INSTALL_DISK}2
         BOOT_PART="/dev/${INSTALL_DISK}1"
         ROOT_PART="/dev/${INSTALL_DISK}2"
     fi
-    
-    # Mount partitions
-    mount $ROOT_PART /mnt
+
+    mkfs.fat -F32 "$BOOT_PART"
+
+    if [ "$PARTITION_SCHEME" = "btrfs" ]; then
+        mkfs.btrfs -f "$ROOT_PART"
+        mount "$ROOT_PART" /mnt
+        btrfs subvolume create /mnt/@
+        btrfs subvolume create /mnt/@home
+        btrfs subvolume create /mnt/@snapshots
+        btrfs subvolume create /mnt/@log
+        btrfs subvolume create /mnt/@cache
+        umount /mnt
+
+        local btrfs_opts="compress=zstd,noatime"
+        mount -o subvol=@,$btrfs_opts "$ROOT_PART" /mnt
+        mkdir -p /mnt/home /mnt/.snapshots /mnt/var/log /mnt/var/cache/pacman/pkg
+        mount -o subvol=@home,$btrfs_opts "$ROOT_PART" /mnt/home
+        mount -o subvol=@snapshots,$btrfs_opts "$ROOT_PART" /mnt/.snapshots
+        mount -o subvol=@log,$btrfs_opts "$ROOT_PART" /mnt/var/log
+        mount -o subvol=@cache,$btrfs_opts "$ROOT_PART" /mnt/var/cache/pacman/pkg
+    else
+        mkfs.ext4 -F "$ROOT_PART"
+        mount "$ROOT_PART" /mnt
+    fi
+
     mkdir -p /mnt/boot
-    mount $BOOT_PART /mnt/boot
-    
+    mount "$BOOT_PART" /mnt/boot
+
     show_flashy "Filesystems ready! Your vault is taking shape!"
     sleep 1
 }
@@ -1325,13 +1474,23 @@ configure_system() {
     echo -e "${AMBER}[1/$config_steps]${RESET} Setting timezone and locale..."
     arch-chroot /mnt /usr/bin/bash << CHROOT_EOF
 # Set timezone
-ln -sf /usr/share/zoneinfo/UTC /etc/localtime
+if [ -f "/usr/share/zoneinfo/$TIMEZONE" ]; then
+    ln -sf "/usr/share/zoneinfo/$TIMEZONE" /etc/localtime
+else
+    ln -sf /usr/share/zoneinfo/UTC /etc/localtime
+fi
 hwclock --systohc
 
 # Set locale
-echo "en_US.UTF-8 UTF-8" > /etc/locale.gen
+cat > /etc/locale.gen << LOCALE_EOF
+$LOCALE UTF-8
+LOCALE_EOF
 locale-gen
-echo "LANG=en_US.UTF-8" > /etc/locale.conf
+echo "LANG=$LOCALE" > /etc/locale.conf
+echo "LC_ALL=$LOCALE" > /etc/default/locale
+
+# Console keymap
+echo "KEYMAP=$KEYMAP" > /etc/vconsole.conf
 
 # Set hostname
 echo "$HOSTNAME" > /etc/hostname
@@ -1355,6 +1514,13 @@ grub-mkconfig -o /boot/grub/grub.cfg
 
 # Enable NetworkManager
 systemctl enable NetworkManager
+
+# mkinitcpio adjustments for special filesystems
+if [ "$PARTITION_SCHEME" = "btrfs" ] && ! grep -q "btrfs" /etc/mkinitcpio.conf; then
+    sed -i 's/filesystems/btrfs filesystems/' /etc/mkinitcpio.conf
+fi
+
+mkinitcpio -P
 CHROOT_EOF
     
     show_flashy "System configured! Almost there!"
@@ -1501,6 +1667,12 @@ flashy_complete() {
     show_flashy "Remember: You own this system. It's yours to repair, modify, and share.
 Welcome to the resistance!"
     echo ""
+
+    if [ "$AUTO_MODE" = true ]; then
+        umount -R /mnt 2>/dev/null || true
+        return 0
+    fi
+
     echo -e "${DIM}Press Enter to reboot...${RESET}"
     read
     umount -R /mnt
@@ -1512,6 +1684,18 @@ Welcome to the resistance!"
 # ========================================
 
 main() {
+    if [ "$AUTO_MODE" = true ]; then
+        detect_hardware
+        show_flashy "Unattended install initiated for $INSTALL_EDITION on /dev/$INSTALL_DISK."
+        partition_disk
+        install_base_system
+        configure_system
+        install_flashy_components
+        flashy_complete
+        echo "[◉◉] Flashy: unattended installation finished successfully."
+        return 0
+    fi
+
     flashy_welcome
     detect_hardware
     flashy_disk_select
@@ -1532,9 +1716,34 @@ main() {
     install_base_system
     configure_system
     install_flashy_components
-    
-    flashy_complete
-}
 
-# Run installer
-main
+    flashy_complete
+    }
+
+    # Parse command line arguments
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --config)
+                AUTO_MODE=true
+                AUTO_CONFIG="$2"
+                shift 2
+                ;;
+            --help|-h)
+                usage
+                exit 0
+                ;;
+            *)
+                echo "Unknown option: $1" >&2
+                usage
+                exit 1
+                ;;
+        esac
+    done
+
+    if [ "$AUTO_MODE" = true ]; then
+        load_auto_config "$AUTO_CONFIG"
+        validate_auto_config
+    fi
+
+    # Run installer
+    main "$@"

@@ -1,5 +1,6 @@
 # Flashy OS Server Edition - Package List
-# Minimal headless system for servers and mining nodes
+# Home server / Mini PC edition with enterprise features
+# Perfect for: NAS, media server, home automation, self-hosted services
 
 # ===== BASE SYSTEM =====
 base
@@ -30,6 +31,8 @@ e2fsprogs
 exfatprogs
 ntfs-3g
 xfsprogs
+parted
+lvm2
 
 # Networking
 networkmanager
@@ -62,6 +65,49 @@ p7zip
 iotop
 nethogs
 iftop
+btop
+ncdu
+
+# Hardware utilities
+lshw
+hwinfo
+dmidecode
+usbutils
+pciutils
+
+# ===== HOME SERVER ESSENTIALS =====
+
+# File sharing / NAS
+samba
+nfs-utils
+avahi
+wsdd
+
+# Media server
+jellyfin
+jellyfin-ffmpeg
+
+# Download management
+transmission-cli
+aria2
+yt-dlp
+
+# Reverse proxy / Load balancer
+traefik
+haproxy
+
+# DNS / Ad blocking
+pi-hole
+dnsmasq
+bind
+
+# VPN server
+openvpn
+easy-rsa
+
+# Time sync (critical for servers)
+chrony
+ntp
 
 # ===== WEB3 & MINING =====
 go-ipfs
@@ -92,28 +138,188 @@ certbot-nginx
 # ===== CONTAINERS =====
 docker
 docker-compose
+docker-buildx
+podman
+podman-compose
+kubernetes
+k3s
+
+# Container networking
+flannel
+cni-plugins
+
+# ===== SELF-HOSTED SERVICES =====
+
+# Home automation
+mosquitto
+influxdb
+
+# Wiki / Documentation
+dokuwiki
+
+# Password manager server
+vaultwarden
+
+# Git server
+gitea
+
+# Monitoring dashboards
+netdata
+cockpit
+cockpit-podman
+cockpit-machines
+
+# Log aggregation
+loki
+promtail
 
 # ===== SECURITY =====
 ufw
 fail2ban
 wireguard-tools
+iptables-nft
+apparmor
+aide
+lynis
+rkhunter
+clamav
+certbot-dns-cloudflare
+
+# SSH hardening
+openssh-hpn
+fail2ban
 
 # ===== MONITORING =====
 prometheus
+prometheus-node-exporter
 grafana
+telegraf
+collectd
+munin
+nagios
 
 # ===== BACKUP =====
+duplicity
+restic
 rsync
 borgbackup
 rclone
 
-# ===== SYSTEM =====
+# ===== STORAGE & RAID =====
+mdadm
+zfs-dkms
+zfs-utils
+snapraid
+mergerfs
+
+# Disk health
 smartmontools
 lm_sensors
+hddtemp
+hdparm
 
-# ===== MULTIMEDIA (for [as] command) =====
+# ===== NETWORK TOOLS =====
+nmap
+wireshark-cli
+tcpdump
+mtr
+bind-tools
+whois
+traceroute
+ethtool
+iperf3
+speedtest-cli
+netcat
+socat
+
+# Wake on LAN
+wakeonlan
+etherwake
+
+# ===== AUTOMATION & SCRIPTING =====
+ansible
+terraform
+python-paramiko
+python-jinja
+
+# Cron alternatives
+cronie
+systemd-cron
+
+# ===== EMAIL SERVER (optional setup) =====
+postfix
+dovecot
+spamassassin
+opendkim
+
+# ===== VIRTUALIZATION =====
+qemu-full
+libvirt
+virt-install
+bridge-utils
+dnsmasq
+ebtables
+iptables
+ovmf
+
+# ===== MULTIMEDIA (for [as] command + media server) =====
 mpv
 ffmpeg
+imagemagick
+sox
+
+# ===== UTILITIES =====
+
+# Text processing
+jq
+yq
+xmlstarlet
+
+# Performance testing
+sysbench
+stress
+s-tui
+
+# Serial console
+screen
+minicom
+
+# Network boot
+dnsmasq
+tftp-hpa
+
+# USB boot creation
+ventoy
+
+# ===== OPTIONAL WEB UI TOOLS =====
+# These provide browser-based management
+# Users can choose which to enable
+
+# Web-based file manager
+filebrowser
+
+# Web terminal
+ttyd
+
+# Remote desktop (for occasional GUI needs)
+xrdp
+x11vnc
 
 # GUI installer
 yad
+
+# ===== NICE-TO-HAVE =====
+
+# Better utilities
+ripgrep
+fd
+exa
+bat
+fzf
+
+# Notification
+ntfy
+
+# System info
+neofetch
+inxi

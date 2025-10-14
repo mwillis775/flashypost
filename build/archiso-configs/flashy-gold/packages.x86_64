@@ -69,17 +69,30 @@ sudo
 openssh
 
 # ===== GNOME DESKTOP =====
-gnome
-gnome-extra
+# Core GNOME components
 gdm
+gnome-shell
+gnome-session
+gnome-control-center
+gnome-settings-daemon
+gnome-keyring
+nautilus
+gnome-terminal
+gnome-system-monitor
+gnome-disk-utility
+gnome-calculator
+gnome-screenshot
+gnome-backgrounds
 
 # Additional GNOME tools
 gnome-tweaks
 gnome-shell-extensions
 dconf-editor
+gnome-software
+gnome-text-editor
+file-roller
 
 # Software center
-gnome-software
 packagekit
 flatpak
 
@@ -90,6 +103,8 @@ breeze-icons
 
 # GUI installer
 yad
+# NOTE: Calamares moved to AUR - install post-boot if needed
+# Or use the flashy-installer.sh CLI installer
 
 # ===== HYPRLAND (Wayland Compositor) =====
 hyprland
@@ -151,6 +166,10 @@ dolphin
 # Archive tools
 file-roller
 ark
+
+# Disk management
+parted
+lvm2
 
 # Text editors
 gedit
@@ -240,7 +259,6 @@ telegram-desktop
 go-ipfs
 
 # System monitoring
-htop
 btop
 nvtop
 iotop

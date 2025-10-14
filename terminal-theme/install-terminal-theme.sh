@@ -2,7 +2,7 @@
 # flashy-terminal-theme.sh - Install Fallout-themed terminal configuration
 
 THEME_DIR="$HOME/.config/flashy-terminal"
-ALACRITTY_CONFIG="$HOME/.config/alacritty/alacritty.yml"
+ALACRITTY_CONFIG="$HOME/.config/alacritty/alacritty.toml"
 KITTY_CONFIG="$HOME/.config/kitty/kitty.conf"
 
 echo "Installing Flashy Terminal Theme..."
@@ -59,103 +59,101 @@ EOF
 mkdir -p "$(dirname "$ALACRITTY_CONFIG")"
 
 cat > "$ALACRITTY_CONFIG" << 'EOF'
-# Flashy OS Terminal - Alacritty Configuration
+# Flashy OS Terminal - Alacritty Configuration (TOML format)
 # Fallout-inspired retro-futuristic theme
 
-window:
-  opacity: 0.95
-  padding:
-    x: 10
-    y: 10
-  decorations: full
-  title: Flashy Terminal
+[window]
+opacity = 0.95
+title = "Flashy Terminal"
+decorations = "Full"
 
-scrolling:
-  history: 10000
-  multiplier: 3
+[window.padding]
+x = 10
+y = 10
 
-font:
-  normal:
-    family: Courier New
-    style: Regular
-  bold:
-    family: Courier New
-    style: Bold
-  italic:
-    family: Courier New
-    style: Italic
-  size: 12.0
+[scrolling]
+history = 10000
+multiplier = 3
+
+[font]
+size = 12.0
+
+[font.normal]
+family = "Courier New"
+style = "Regular"
+
+[font.bold]
+family = "Courier New"
+style = "Bold"
+
+[font.italic]
+family = "Courier New"
+style = "Italic"
 
 # Fallout Color Scheme
-colors:
-  primary:
-    background: '#000000'
-    foreground: '#00cc33'
-    dim_foreground: '#008822'
-    bright_foreground: '#00ff41'
+[colors.primary]
+background = "#000000"
+foreground = "#00cc33"
+dim_foreground = "#008822"
+bright_foreground = "#00ff41"
 
-  cursor:
-    text: '#001100'
-    cursor: '#00ff41'
+[colors.cursor]
+text = "#001100"
+cursor = "#00ff41"
 
-  selection:
-    text: '#001100'
-    background: '#00cc33'
+[colors.selection]
+text = "#001100"
+background = "#00cc33"
 
-  normal:
-    black:   '#001100'
-    red:     '#ff0000'
-    green:   '#00ff00'
-    yellow:  '#ffff00'
-    blue:    '#0088ff'
-    magenta: '#ff00ff'
-    cyan:    '#00ffff'
-    white:   '#00cc33'
+[colors.normal]
+black   = "#001100"
+red     = "#ff0000"
+green   = "#00ff00"
+yellow  = "#ffff00"
+blue    = "#0088ff"
+magenta = "#ff00ff"
+cyan    = "#00ffff"
+white   = "#00cc33"
 
-  bright:
-    black:   '#004400'
-    red:     '#ff4444'
-    green:   '#00ff41'
-    yellow:  '#ffff88'
-    blue:    '#4499ff'
-    magenta: '#ff44ff'
-    cyan:    '#44ffff'
-    white:   '#00ff88'
+[colors.bright]
+black   = "#004400"
+red     = "#ff4444"
+green   = "#00ff41"
+yellow  = "#ffff88"
+blue    = "#4499ff"
+magenta = "#ff44ff"
+cyan    = "#44ffff"
+white   = "#00ff88"
 
-  dim:
-    black:   '#000800'
-    red:     '#880000'
-    green:   '#008800'
-    yellow:  '#888800'
-    blue:    '#004488'
-    magenta: '#880088'
-    cyan:    '#008888'
-    white:   '#006622'
+[colors.dim]
+black   = "#000800"
+red     = "#880000"
+green   = "#008800"
+yellow  = "#888800"
+blue    = "#004488"
+magenta = "#880088"
+cyan    = "#008888"
+white   = "#006622"
 
-cursor:
-  style:
-    shape: Block
-    blinking: On
-  blink_interval: 750
-  unfocused_hollow: true
+[cursor.style]
+shape = "Block"
+blinking = "On"
 
-bell:
-  animation: EaseOutExpo
-  duration: 0
-  color: '#00ff41'
+[cursor]
+blink_interval = 750
+unfocused_hollow = true
 
-selection:
-  semantic_escape_chars: ",│`|:\"' ()[]{}<>\t"
-  save_to_clipboard: true
+[bell]
+animation = "EaseOutExpo"
+duration = 0
+color = "#00ff41"
 
-# CRT Effect (subtle scanlines)
-visual_bell:
-  animation: EaseOutExpo
-  duration: 0
-  color: '#00ff41'
+[selection]
+semantic_escape_chars = ",│`|:\"' ()[]{}<>\t"
+save_to_clipboard = true
 
-mouse:
-  hide_when_typing: true
+[mouse]
+hide_when_typing = true
 
 # Key bindings
 key_bindings:

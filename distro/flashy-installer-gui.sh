@@ -6,30 +6,136 @@
 
 set -e
 
-# Colors for terminal green theme
-BG_COLOR="#001100"
-FG_COLOR="#00ff41"
-DIM_COLOR="#007722"
+perform_installation() {
+    local config_file log_file status_file pipe
+    config_file=$(mktemp /tmp/flashy-gui-config.XXXX)
+    log_file=$(mktemp /tmp/flashy-gui-install.XXXX)
+    status_file=$(mktemp /tmp/flashy-gui-status.XXXX)
+    pipe=$(mktemp -u)
+    mkfifo "$pipe"
 
-# Global variables
-INSTALL_DISK=""
-INSTALL_DE=""
-INSTALL_PARTITION=""
-INSTALL_BOOTLOADER=""
-INSTALL_PACKAGES=()
-HOSTNAME="flashy-vault"
-USERNAME="vault-dweller"
-USER_PASSWORD=""
+    # Write config file for CLI installer
+    {
+        printf 'INSTALL_DISK=%q
+    done
+        printf 'INSTALL_EDITION=%q
+    POST_INSTALL_OPTIONS=("${new_opts[@]}")
+        printf 'DESKTOP_ENV=%q
+}
+        printf 'PARTITION_SCHEME=%q
 
-# Hardware detection results
-CPU_INFO=""
-RAM_INFO=""
-GPU_INFO=""
-DISK_INFO=""
+        printf 'BOOTLOADER=%q
+describe_post_options() {
+        printf 'HOSTNAME=%q
+    if [ ${#POST_INSTALL_OPTIONS[@]} -eq 0 ]; then
+        printf 'USERNAME=%q
+        echo "None"
+        printf 'USER_PASSWORD=%q
+        return
+        printf 'USER_AUTOLOGIN=%q
+    fi
+        printf 'USER_HAS_SUDO=%q
 
-#############################################
-# Helper Functions
-#############################################
+        printf 'ENABLE_WEB3=%q
+    local descriptions=()
+        printf 'ENABLE_MINING=%q
+    for option in "${POST_INSTALL_OPTIONS[@]}"; do
+        printf 'TIMEZONE=%q
+        case "$option" in
+        printf 'LOCALE=%q
+            "aur:yay") descriptions+=("AUR helper (yay)") ;;
+        printf 'KEYMAP=%q
+            "devenv") descriptions+=("Developer environment") ;;
+        printf 'NETWORK_TYPE=%q
+            "office") descriptions+=("Office suite") ;;
+        printf 'POST_INSTALL_OPTIONS=(
+            "media") descriptions+=("Media tools") ;;
+        for option in "${POST_INSTALL_OPTIONS[@]}"; do
+            printf '  %q
+            "gaming") descriptions+=("Gaming optimizations") ;;
+        done
+        printf ')
+            "snapshots") descriptions+=("Automatic snapshots") ;;
+    } > "$config_file"
+
+    # Launch CLI installer in background, capturing output
+    /usr/local/bin/flashy-installer.sh --config "$config_file" > "$log_file" 2>&1 &
+    local installer_pid=$!
+
+    # Monitor progress and stream logs into YAD progress dialog
+    (
+        local last_line="Preparing installation..."
+        while kill -0 $installer_pid 2>/dev/null; do
+            if [ -s "$log_file" ]; then
+                last_line=$(tail -n1 "$log_file")
+            fi
+            echo "#${last_line}"
+            sleep 1
+        done
+
+        wait $installer_pid
+        local rc=$?
+        echo "$rc" > "$status_file"
+
+        if [ $rc -eq 0 ]; then
+            echo 100
+            echo "#Installation complete!"
+        else
+            echo "#Installation failed. Check log: $log_file"
+            echo 100
+        fi
+    ) > "$pipe" &
+
+    yad --progress \
+        --title="Installing Flashy OS" \
+        --width=600 \
+        --pulsate \
+        --no-buttons \
+        --text="<span color='$FG_COLOR'><b>PLEASE STAND BY...</b></span>
+
+<span color='$DIM_COLOR'>Installing your Flashy OS system</span>" \
+        --auto-close \
+        --auto-kill \
+        --borders=20 \
+        --center \
+        --color="$BG_COLOR" < "$pipe"
+
+    local progress_status=$?
+    local installer_status=1
+    if [ -f "$status_file" ]; then
+        installer_status=$(cat "$status_file")
+    fi
+
+    rm -f "$config_file" "$status_file" "$pipe"
+
+    if [ $progress_status -eq 0 ] && [ $installer_status -eq 0 ]; then
+        rm -f "$log_file"
+        return 0
+    fi
+
+    yad --error \
+        --title="Installation Failed" \
+        --width=650 --height=300 \
+        --text="<span color='#ff0000'><b>Installation failed.</b></span>
+
+<span color='$DIM_COLOR'>Review the log at:</span>
+<span color='$FG_COLOR'>$log_file</span>" \
+        --button="OK:0" \
+        --borders=20 \
+        --center \
+        --color="$BG_COLOR"
+
+    return 1
+}
+            "bluetooth") descriptions+=("Bluetooth support") ;;
+            "printing") descriptions+=("Printer support") ;;
+            "firewall") descriptions+=("Firewall (UFW)") ;;
+            *) descriptions+=("$option") ;;
+        esac
+    done
+    local IFS=', '
+    printf '%s' "${descriptions[*]}"
+}
 
 detect_hardware() {
     # CPU Detection
@@ -58,6 +164,14 @@ detect_hardware() {
     DISK_COUNT=$(lsblk -d -n -o NAME,TYPE | grep disk | wc -l)
     DISK_TOTAL=$(lsblk -d -n -o SIZE,TYPE | grep disk | awk '{sum+=$1}END{print sum}')
     DISK_INFO="$DISK_COUNT disk(s), ${DISK_TOTAL}B total"
+
+    if [ -d /sys/firmware/efi ]; then
+        FIRMWARE_TYPE="UEFI"
+    else
+        FIRMWARE_TYPE="BIOS"
+    fi
+
+    get_best_settings
 }
 
 get_best_settings() {
@@ -66,11 +180,14 @@ get_best_settings() {
     
     # Determine best DE
     if [ $ram_gb -ge 8 ]; then
-        echo "gnome"  # GNOME for high-end
+        INSTALL_DE_KEY="hyprland"
+        INSTALL_DE_LABEL="Hyprland (Wayland)"
     elif [ $ram_gb -ge 4 ]; then
-        echo "xfce"   # XFCE for mid-range
+        INSTALL_DE_KEY="gnome"
+        INSTALL_DE_LABEL="GNOME"
     else
-        echo "i3"     # i3 for low-end
+        INSTALL_DE_KEY="xfce"
+        INSTALL_DE_LABEL="XFCE"
     fi
 }
 
@@ -106,6 +223,59 @@ Ready to begin installation?
         --color="$BG_COLOR"
     
     return $?
+}
+
+select_edition() {
+    local gold_selected=FALSE
+    local lite_selected=FALSE
+    local server_selected=FALSE
+
+    case "$INSTALL_EDITION" in
+        gold) gold_selected=TRUE ;;
+        lite) lite_selected=TRUE ;;
+        server) server_selected=TRUE ;;
+    esac
+
+    local selected=$(yad --list \
+        --title="Choose Flashy Edition" \
+        --width=700 --height=400 \
+        --text="<span color='$FG_COLOR'><b>CHOOSE FLASHY OS EDITION</b></span>" \
+        --radiolist \
+        --column="Select" \
+        --column="Edition" \
+        --column="Description" \
+        $gold_selected "Flashy Gold" "Full-featured desktop with everything included" \
+        $lite_selected "Flashy Lite" "Lightweight daily driver with zero bloat" \
+        $server_selected "Flashy Server" "Headless server build with CLI tooling" \
+        --print-column=2 \
+        --button="Back:1" \
+        --button="Next:0" \
+        --borders=20 \
+        --center \
+        --color="$BG_COLOR")
+
+    if [ $? -ne 0 ]; then
+        return 1
+    fi
+
+    case "$selected" in
+        "Flashy Gold")
+            INSTALL_EDITION="gold"
+            INSTALL_EDITION_LABEL="Flashy Gold"
+            ;;
+        "Flashy Lite")
+            INSTALL_EDITION="lite"
+            INSTALL_EDITION_LABEL="Flashy Lite"
+            ;;
+        "Flashy Server")
+            INSTALL_EDITION="server"
+            INSTALL_EDITION_LABEL="Flashy Server"
+            INSTALL_DE_KEY="none"
+            INSTALL_DE_LABEL="Headless"
+            ;;
+    esac
+
+    return 0
 }
 
 select_disk() {
@@ -144,25 +314,47 @@ select_disk() {
 }
 
 select_desktop_environment() {
-    local best_de=$(get_best_settings)
+    if [ "$INSTALL_EDITION" = "server" ]; then
+        INSTALL_DE_KEY="none"
+        INSTALL_DE_LABEL="Headless"
+        return 0
+    fi
+
+    get_best_settings
     
+    local best_selected=FALSE
+    local xfce_selected=FALSE
+    local gnome_selected=FALSE
+    local plasma_selected=FALSE
+    local hyprland_selected=FALSE
+    local headless_selected=FALSE
+
+    case "$INSTALL_DE_KEY" in
+        xfce) xfce_selected=TRUE ;;
+        gnome) gnome_selected=TRUE ;;
+        plasma) plasma_selected=TRUE ;;
+        hyprland) hyprland_selected=TRUE ;;
+        none) headless_selected=TRUE ;;
+        *) best_selected=TRUE ;;
+    esac
+
     INSTALL_DE=$(yad --list \
         --title="Select Desktop Environment" \
         --width=700 --height=500 \
-        --text="<span color='$FG_COLOR'><b>CHOOSE YOUR DESKTOP ENVIRONMENT</b></span>
+    --text="<span color='$FG_COLOR'><b>CHOOSE YOUR DESKTOP ENVIRONMENT</b></span>
 
-<span color='$DIM_COLOR'>Recommended for your hardware: <b>$best_de</b></span>" \
+<span color='$DIM_COLOR'>Recommended for your hardware: <b>$INSTALL_DE_LABEL</b></span>" \
         --radiolist \
         --column="Select" \
         --column="Desktop" \
         --column="Description" \
         --column="RAM Usage" \
-        TRUE "Use Best Settings" "Automatically select best DE for your hardware" "Auto" \
-        FALSE "XFCE" "Lightweight, traditional desktop (Flashy default)" "~400MB" \
-        FALSE "GNOME" "Modern, feature-rich desktop" "~1.2GB" \
-        FALSE "KDE Plasma" "Highly customizable, Windows-like" "~600MB" \
-        FALSE "i3" "Tiling window manager for power users" "~100MB" \
-        FALSE "Hyprland" "Modern Wayland compositor with animations" "~300MB" \
+    $best_selected "Best" "Automatically select best DE for your hardware" "Auto" \
+    $xfce_selected "XFCE" "Lightweight, traditional desktop (Flashy default)" "~400MB" \
+    $gnome_selected "GNOME" "Modern, feature-rich desktop" "~1.2GB" \
+    $plasma_selected "Plasma" "Highly customizable, Windows-like" "~600MB" \
+    $hyprland_selected "Hyprland" "Modern Wayland compositor with animations" "~300MB" \
+    $headless_selected "Headless" "Server mode without GUI" "Minimal" \
         --print-column=2 \
         --button="Back:1" \
         --button="Next:0" \
@@ -175,35 +367,55 @@ select_desktop_environment() {
     fi
     
     INSTALL_DE=$(echo "$INSTALL_DE" | cut -d'|' -f1)
-    
-    # Auto-select if "Use Best Settings" chosen
-    if [ "$INSTALL_DE" = "Use Best Settings" ]; then
-        INSTALL_DE=$(get_best_settings)
-        yad --info \
-            --title="Auto-Detection" \
-            --text="<span color='$FG_COLOR'>Selected desktop environment: <b>$INSTALL_DE</b></span>" \
-            --button="OK:0" \
-            --width=400 \
-            --borders=20 \
-            --center \
-            --color="$BG_COLOR"
-    fi
-    
+
+    case "$INSTALL_DE" in
+        "Best")
+            get_best_settings
+            ;;
+        "XFCE")
+            INSTALL_DE_KEY="xfce"
+            INSTALL_DE_LABEL="XFCE"
+            ;;
+        "GNOME")
+            INSTALL_DE_KEY="gnome"
+            INSTALL_DE_LABEL="GNOME"
+            ;;
+        "Plasma")
+            INSTALL_DE_KEY="plasma"
+            INSTALL_DE_LABEL="KDE Plasma"
+            ;;
+        "Hyprland")
+            INSTALL_DE_KEY="hyprland"
+            INSTALL_DE_LABEL="Hyprland"
+            ;;
+        "Headless")
+            INSTALL_DE_KEY="none"
+            INSTALL_DE_LABEL="Headless"
+            ;;
+    esac
+
     return 0
 }
 
 select_partition_scheme() {
+    local simple_selected=FALSE
+    local btrfs_selected=FALSE
+
+    case "$INSTALL_PARTITION_KEY" in
+        auto) simple_selected=TRUE ;;
+        btrfs) btrfs_selected=TRUE ;;
+    esac
+
     INSTALL_PARTITION=$(yad --list \
         --title="Select Partition Scheme" \
         --width=700 --height=400 \
         --text="<span color='$FG_COLOR'><b>CHOOSE PARTITION LAYOUT</b></span>" \
         --radiolist \
         --column="Select" \
-        --column="Scheme" \
+    --column="Scheme" \
         --column="Description" \
-        TRUE "Simple (Single Partition)" "One ext4 partition for everything (recommended)" \
-        FALSE "Standard (Separate /home)" "Separate root and home partitions" \
-        FALSE "Advanced (Full LVM)" "Encrypted LVM with separate partitions" \
+        $simple_selected "Simple (ext4)" "Single partition layout" \
+        $btrfs_selected "BTRFS (Snapshots)" "Subvolumes with automatic snapshots" \
         FALSE "Manual" "Create custom partition layout" \
         --print-column=2 \
         --button="Back:1" \
@@ -217,27 +429,82 @@ select_partition_scheme() {
     fi
     
     INSTALL_PARTITION=$(echo "$INSTALL_PARTITION" | cut -d'|' -f1)
+
+    case "$INSTALL_PARTITION" in
+        "Simple (ext4)")
+            INSTALL_PARTITION_KEY="auto"
+            INSTALL_PARTITION_LABEL="Simple (ext4)"
+            remove_post_option "snapshots"
+            ;;
+        "BTRFS (Snapshots)")
+            INSTALL_PARTITION_KEY="btrfs"
+            INSTALL_PARTITION_LABEL="BTRFS with snapshots"
+            add_post_option "snapshots"
+            ;;
+        *)
+            yad --error \
+                --title="Manual Partitioning" \
+                --text="<span color='#ff0000'><b>Manual partitioning is not yet supported in the GUI installer.</b></span>
+
+<span color='$DIM_COLOR'>Please choose one of the automatic layout options.</span>" \
+                --button="OK:0" \
+                --borders=20 \
+                --center \
+                --color="$BG_COLOR"
+            return 1
+            ;;
+    esac
     return 0
 }
 
+select_bootloader() {
+    INSTALL_BOOTLOADER_KEY="grub"
+    INSTALL_BOOTLOADER_LABEL="GRUB"
+
+    local firmware_note
+    if [ "$FIRMWARE_TYPE" = "UEFI" ]; then
+        firmware_note="UEFI firmware detected. GRUB will be installed with EFI support."
+    else
+        firmware_note="BIOS firmware detected. GRUB (legacy) will be installed."
+    fi
+
+    yad --info \
+        --title="Bootloader" \
+        --width=500 --height=220 \
+        --text="<span color='$FG_COLOR'><b>BOOTLOADER</b></span>
+
+<span color='$DIM_COLOR'>$firmware_note</span>" \
+        --button="Continue:0" \
+        --borders=20 \
+        --center \
+        --color="$BG_COLOR"
+}
+
 select_packages() {
+    local browsers_default=$(has_post_option "aur:yay" && echo TRUE || echo FALSE)
+    local dev_default=$(has_post_option "devenv" && echo TRUE || echo FALSE)
+    local office_default=$(has_post_option "office" && echo TRUE || echo FALSE)
+    local media_default=$(has_post_option "media" && echo TRUE || echo FALSE)
+    local gaming_default=$(has_post_option "gaming" && echo TRUE || echo FALSE)
+    local web3_default=$([ "$ENABLE_WEB3" = true ] && echo TRUE || echo FALSE)
+
     local selections=$(yad --form \
         --title="Select Additional Packages" \
         --width=700 --height=600 \
         --text="<span color='$FG_COLOR'><b>SELECT ADDITIONAL SOFTWARE</b></span>
 
 <span color='$DIM_COLOR'>Choose software categories to install</span>" \
-        --field="Browsers:CHK" TRUE \
+        --field="Browsers:CHK" "$browsers_default" \
         --field="  Firefox, Chromium:LBL" \
-        --field="Development Tools:CHK" FALSE \
+        --field="Development Tools:CHK" "$dev_default" \
         --field="  VSCode, Git, Docker, Python, Node.js:LBL" \
-        --field="Office Suite:CHK" FALSE \
+        --field="Office Suite:CHK" "$office_default" \
         --field="  LibreOffice, PDF viewers:LBL" \
-        --field="Media Applications:CHK" FALSE \
+        --field="Media Applications:CHK" "$media_default" \
         --field="  VLC, GIMP, Inkscape, Audacity:LBL" \
-        --field="Gaming:CHK" FALSE \
+        --field="Gaming:CHK" "$gaming_default" \
         --field="  Steam, Lutris, Wine, RetroArch:LBL" \
-        --field="Web3 Tools:CHK" FALSE \
+        --field="Web3 Tools:CHK" "$web3_default" \
         --field="  IPFS, MetaMask, Web3 libraries:LBL" \
         --button="Back:1" \
         --button="Next:0" \
@@ -249,14 +516,182 @@ select_packages() {
         return 1
     fi
     
-    INSTALL_PACKAGES=()
-    echo "$selections" | grep -q "TRUE.*FALSE.*FALSE.*FALSE.*FALSE.*FALSE" && INSTALL_PACKAGES+=("browsers")
-    echo "$selections" | grep -q "FALSE.*TRUE.*FALSE.*FALSE.*FALSE" && INSTALL_PACKAGES+=("dev")
-    echo "$selections" | grep -q "FALSE.*FALSE.*TRUE.*FALSE.*FALSE" && INSTALL_PACKAGES+=("office")
-    echo "$selections" | grep -q "FALSE.*FALSE.*FALSE.*TRUE.*FALSE" && INSTALL_PACKAGES+=("media")
-    echo "$selections" | grep -q "FALSE.*FALSE.*FALSE.*FALSE.*TRUE" && INSTALL_PACKAGES+=("gaming")
-    echo "$selections" | grep -q "FALSE.*FALSE.*FALSE.*FALSE.*FALSE.*TRUE" && INSTALL_PACKAGES+=("web3")
+    POST_INSTALL_OPTIONS=("firewall")
+
+    IFS='|' read -r browsers _ dev _ office _ media _ gaming _ web3 _ <<< "$selections"
+
+    if [[ "$browsers" == TRUE ]]; then
+        add_post_option "aur:yay"
+    else
+        remove_post_option "aur:yay"
+    fi
+    if [[ "$dev" == TRUE ]]; then
+        add_post_option "devenv"
+    else
+        remove_post_option "devenv"
+    fi
+    if [[ "$office" == TRUE ]]; then
+        add_post_option "office"
+    else
+        remove_post_option "office"
+    fi
+    if [[ "$media" == TRUE ]]; then
+        add_post_option "media"
+    else
+        remove_post_option "media"
+    fi
+    if [[ "$gaming" == TRUE ]]; then
+        add_post_option "gaming"
+    else
+        remove_post_option "gaming"
+    fi
+    if [[ "$web3" == TRUE ]]; then
+        ENABLE_WEB3=true
+    else
+        ENABLE_WEB3=false
+    fi
     
+    return 0
+}
+
+configure_services() {
+    local firewall_default=$(has_post_option "firewall" && echo TRUE || echo TRUE)
+    local snapshots_default
+    if has_post_option "snapshots"; then
+        snapshots_default=TRUE
+    elif [ "$INSTALL_PARTITION_KEY" = "btrfs" ]; then
+        snapshots_default=TRUE
+    else
+        snapshots_default=FALSE
+    fi
+    local bluetooth_default=$(has_post_option "bluetooth" && echo TRUE || echo FALSE)
+    local printing_default=$(has_post_option "printing" && echo TRUE || echo FALSE)
+
+    local prompt_text="<span color='$FG_COLOR'><b>SYSTEM SERVICES</b></span>
+
+<span color='$DIM_COLOR'>Enable optional services and integrations</span>"
+
+    local form_args=(
+        --title="System Services"
+        --width=600 --height=400
+        --text="$prompt_text"
+        --field="Firewall (UFW):CHK" "$firewall_default"
+    )
+
+    if [ "$INSTALL_PARTITION_KEY" = "btrfs" ]; then
+        form_args+=(--field="Automatic Snapshots (Btrfs):CHK" "$snapshots_default")
+    else
+        form_args+=(--field="Automatic Snapshots (requires Btrfs):LBL" "")
+    fi
+
+    if [ "$INSTALL_DE_KEY" != "none" ]; then
+        form_args+=(--field="Bluetooth Support:CHK" "$bluetooth_default")
+    else
+        form_args+=(--field="Bluetooth Support:LBL" "Not available in headless mode")
+    fi
+
+    form_args+=(--field="Printer Support (CUPS):CHK" "$printing_default")
+    form_args+=(--button="Back:1" --button="Next:0" --borders=20 --center --color="$BG_COLOR")
+
+    local selections
+    selections=$(yad --form "${form_args[@]}") || return 1
+
+    IFS='|' read -r firewall_choice snapshots_field bluetooth_field printing_choice <<< "$selections"
+
+    if [[ "$firewall_choice" == TRUE ]]; then
+        add_post_option "firewall"
+    else
+        remove_post_option "firewall"
+    fi
+
+    if [ "$INSTALL_PARTITION_KEY" = "btrfs" ]; then
+        if [[ "$snapshots_field" == TRUE ]]; then
+            add_post_option "snapshots"
+        else
+            remove_post_option "snapshots"
+        fi
+    fi
+
+    if [ "$INSTALL_DE_KEY" != "none" ]; then
+        if [[ "$bluetooth_field" == TRUE ]]; then
+            add_post_option "bluetooth"
+        else
+            remove_post_option "bluetooth"
+        fi
+    fi
+
+    if [[ "$printing_choice" == TRUE ]]; then
+        add_post_option "printing"
+    else
+        remove_post_option "printing"
+    fi
+
+    return 0
+}
+
+configure_web3() {
+    local initial_choice=$([ "$ENABLE_WEB3" = true ] && echo TRUE || echo FALSE)
+
+    local choice
+    choice=$(yad --form \
+        --title="Web3 Options" \
+        --width=600 --height=300 \
+        --text="<span color='$FG_COLOR'><b>WEB3 & MINING</b></span>
+
+<span color='$DIM_COLOR'>Opt into decentralized storage and optional mining rewards</span>" \
+        --field="Enable Web3 Decentralized Storage:CHK" "$initial_choice" \
+        --field="Enable GPU Mining (optional):CHK" "$([ "$ENABLE_MINING" = true ] && echo TRUE || echo FALSE)" \
+        --button="Back:1" \
+        --button="Next:0" \
+        --borders=20 \
+        --center \
+        --color="$BG_COLOR") || return 1
+
+    IFS='|' read -r web3 mining <<< "$choice"
+
+    if [[ "$web3" == TRUE ]]; then
+        ENABLE_WEB3=true
+        ENABLE_MINING=$([[ "$mining" == TRUE ]] && echo true || echo false)
+    else
+        ENABLE_WEB3=false
+        ENABLE_MINING=false
+    fi
+
+    return 0
+}
+
+configure_locale() {
+    local guidance="<span color='$FG_COLOR'><b>LOCALE & TIMEZONE</b></span>
+
+<span color='$DIM_COLOR'>Enter timezone in Region/City format (e.g. America/New_York)</span>"
+
+    local locale_choices="en_US.UTF-8!en_GB.UTF-8!de_DE.UTF-8!fr_FR.UTF-8!es_ES.UTF-8!ja_JP.UTF-8!zh_CN.UTF-8"
+    local keymap_choices="us!gb!de!fr!es!jp!dvorak"
+
+    # Ensure defaults head of combo lists
+    locale_choices="$LOCALE!${locale_choices//${LOCALE}!/}"
+    keymap_choices="$KEYMAP!${keymap_choices//${KEYMAP}!/}"
+
+    local response
+    response=$(yad --form \
+        --title="Locale Settings" \
+        --width=650 --height=350 \
+        --text="$guidance" \
+        --field="Locale:CB" "$locale_choices" \
+        --field="Timezone:" "$TIMEZONE" \
+        --field="Keyboard Layout:CB" "$keymap_choices" \
+        --button="Back:1" \
+        --button="Next:0" \
+        --borders=20 \
+        --center \
+        --color="$BG_COLOR") || return 1
+
+    IFS='|' read -r new_locale new_timezone new_keymap <<< "$response"
+
+    LOCALE=$new_locale
+    TIMEZONE=${new_timezone:-UTC}
+    KEYMAP=$new_keymap
+
     return 0
 }
 
@@ -284,6 +719,29 @@ setup_user() {
     USERNAME=$(echo "$user_info" | cut -d'|' -f2)
     local pass1=$(echo "$user_info" | cut -d'|' -f3)
     local pass2=$(echo "$user_info" | cut -d'|' -f4)
+    local autologin=$(echo "$user_info" | cut -d'|' -f5)
+
+    if [ -z "$USERNAME" ]; then
+        yad --error \
+            --title="Invalid Username" \
+            --text="<span color='#ff0000'>Username cannot be empty.</span>" \
+            --button="OK:0" \
+            --borders=20 \
+            --center \
+            --color="$BG_COLOR"
+        return 2
+    fi
+
+    if [ -z "$pass1" ]; then
+        yad --error \
+            --title="Invalid Password" \
+            --text="<span color='#ff0000'>Password cannot be empty.</span>" \
+            --button="OK:0" \
+            --borders=20 \
+            --center \
+            --color="$BG_COLOR"
+        return 2
+    fi
     
     if [ "$pass1" != "$pass2" ]; then
         yad --error \
@@ -293,16 +751,20 @@ setup_user() {
             --borders=20 \
             --center \
             --color="$BG_COLOR"
-        return 1
+        return 2
     fi
     
     USER_PASSWORD="$pass1"
+    USER_AUTOLOGIN=$([[ "$autologin" == TRUE ]] && echo true || echo false)
+    USER_HAS_SUDO=true
     return 0
 }
 
 show_summary() {
-    local package_list=$(IFS=', '; echo "${INSTALL_PACKAGES[*]}")
-    
+    local extras=$(describe_post_options)
+    local web3_status=$([ "$ENABLE_WEB3" = true ] && echo "Enabled" || echo "Disabled")
+    local mining_status=$([ "$ENABLE_MINING" = true ] && echo "Enabled" || echo "Disabled")
+
     yad --text-info \
         --title="Installation Summary" \
         --width=700 --height=600 \
@@ -324,12 +786,19 @@ HARDWARE DETECTED:
   Disks:      $DISK_INFO
 
 INSTALLATION SETTINGS:
-  Target Disk:      /dev/$INSTALL_DISK
-  Desktop:          $INSTALL_DE
-  Partition Scheme: $INSTALL_PARTITION
+    Edition:          $INSTALL_EDITION_LABEL
+    Target Disk:      /dev/$INSTALL_DISK
+    Desktop:          $INSTALL_DE_LABEL
+    Partition Scheme: $INSTALL_PARTITION_LABEL
+    Bootloader:       $INSTALL_BOOTLOADER_LABEL
   Hostname:         $HOSTNAME
   Username:         $USERNAME
-  Additional Apps:  ${package_list:-None}
+    Locale:           $LOCALE
+    Timezone:         $TIMEZONE
+    Keyboard:         $KEYMAP
+    Web3:             $web3_status
+    Mining:           $mining_status
+    Post Tasks:       $extras
 
 ⚠ WARNING: All data on /dev/$INSTALL_DISK will be ERASED!
 
@@ -454,51 +923,68 @@ Please run: sudo flashy-installer-gui.sh" \
         exit 0
     fi
     
-    # Disk selection
-    if ! select_disk; then
+    if ! select_edition; then
         exit 0
     fi
-    
-    # Desktop environment
+
+    while ! select_disk; do
+        if ! select_edition; then
+            exit 0
+        fi
+    done
+
+    while ! select_partition_scheme; do
+        if ! select_disk; then
+            exit 0
+        fi
+    done
+
+    select_bootloader
+
     if ! select_desktop_environment; then
-        select_disk || exit 0
+        while ! select_partition_scheme; do
+            :
+        done
     fi
-    
-    # Partition scheme
-    if ! select_partition_scheme; then
+
+    if ! select_packages; then
         select_desktop_environment || exit 0
     fi
-    
-    # Package selection
-    if ! select_packages; then
-        select_partition_scheme || exit 0
-    fi
-    
-    # User setup
-    while ! setup_user; do
-        :  # Keep trying until successful
-    done
-    
-    # Show summary
-    if ! show_summary; then
-        setup_user || exit 0
-    fi
-    
-    # Perform installation
-    if ! perform_installation; then
-        yad --error \
-            --title="Installation Failed" \
-            --text="<span color='#ff0000'><b>Installation failed!</b></span>
 
-Please check the logs and try again." \
-            --button="OK:0" \
-            --borders=20 \
-            --center \
-            --color="$BG_COLOR"
+    if ! configure_services; then
+        select_packages || exit 0
+    fi
+
+    if ! configure_web3; then
+        configure_services || exit 0
+    fi
+
+    while true; do
+        setup_user
+        case $? in
+            0)
+                if configure_locale; then
+                    break
+                fi
+                ;;
+            1)
+                if ! configure_web3; then
+                    configure_services || exit 0
+                fi
+                ;;
+            2)
+                ;; # validation error, re-prompt
+        esac
+    done
+
+    if ! show_summary; then
+        configure_locale || exit 0
+    fi
+
+    if ! perform_installation; then
         exit 1
     fi
-    
-    # Show completion
+
     show_completion
 }
 

@@ -1,20 +1,23 @@
-# Flashy OS Wallpaper
-#
-# This is a placeholder - will be replaced with actual image
-# For now, this directory contains the wallpaper configuration
-#
-# Recommended wallpaper specs:
-# - Resolution: 1920x1080 (with variants for other resolutions)
-# - Theme: Fallout terminal aesthetic
-# - Colors: Green (#00ff41) on dark background (#001100)
-# - Elements: Flashy mascot, Vault-Tec style, CRT scanlines
-# - Style: Retro-futuristic, Pip-Boy inspired
+# Flashy OS Wallpaper Placeholder
 
-# TODO: Create actual wallpaper image file
-# Options:
-# 1. Generate with ImageMagick + ASCII art overlay
-# 2. Design in GIMP with terminal aesthetic
-# 3. Commission from artist
-# 4. Use procedurally generated CRT effect
+This directory should contain the Flashy OS wallpaper.
 
-# For now, we'll set a solid dark green background
+## Quick Setup
+
+### Option 1: Use solid color (no dependencies)
+The customize_airootfs.sh script will handle a missing wallpaper gracefully.
+
+### Option 2: Generate with ImageMagick
+Run: `../../../../../scripts/generate-wallpaper.sh`
+
+### Option 3: Add custom artwork
+Replace this file with `flashy-terminal.png` (1920x1080 recommended)
+
+## Design Guidelines
+- **Primary Color:** #00ff41 (terminal green)
+- **Background:** #001100 (dark green/black)
+- **Theme:** Fallout-inspired terminal aesthetic
+- **Include:** Flashy mascot [◉◉] if possible
+
+The wallpaper reference in XFCE config will use this path:
+`/usr/share/backgrounds/flashy/flashy-terminal.png`
