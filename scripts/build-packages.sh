@@ -65,7 +65,11 @@ for pkg in "$PKG_DIR"/*; do
     # Copy produced packages from PKGDEST into the local repo output dir
     for file in "$PKGDEST"/*.pkg.*; do
       [ -e "$file" ] || continue
-      cp -v "$file" "$OUT_DIR/"
+      if [ "${PKGDEST%/}" != "${OUT_DIR%/}" ]; then
+        cp -v "$file" "$OUT_DIR/"
+      else
+        echo "PKGDEST and OUT_DIR are the same; skipping copy for $file"
+      fi
     done
   fi
 done
