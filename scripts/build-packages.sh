@@ -39,7 +39,7 @@ for pkg in "$PKG_DIR"/*; do
     echo "Building package: $(basename "$pkg")"
     # Use explicit destinations so makepkg writes to the cached pkg/src dirs
     (cd "$pkg" && \
-      PKGDEST="$PKGDEST" SRCDEST="$SRCDEST" makepkg --noconfirm --clean --skippgpcheck)
+  PKGDEST="$PKGDEST" SRCDEST="$SRCDEST" makepkg --noconfirm --clean --skippgpcheck --nodeps)
     # Copy produced packages from PKGDEST into the local repo output dir
     for file in "$PKGDEST"/*.pkg.*; do
       [ -e "$file" ] || continue
