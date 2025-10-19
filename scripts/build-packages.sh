@@ -37,28 +37,31 @@ export PKGEXT='.pkg.tar.xz'
 for pkg in "$PKG_DIR"/*; do
   if [ -f "$pkg/PKGBUILD" ]; then
     echo "Building package: $(basename "$pkg")"
-    # Pre-stage nested local sources into the package root so makepkg can
-    # retrieve them. This is a pragmatic POC fix for PKGBUILDs that reference
-    # files in subdirectories (e.g. layouts/flashy.dconf).
-    COPIED_FILES=()
+    # Pre-stage nested local sources into the global SRCDEST directory while
+    # preserving their relative paths. This allows makepkg to assemble the
+    # expected $srcdir/<path> layout so package() can reference files like
+    # "$srcdir/layouts/flashy.dconf" correctly.
+    STAGED_SOURCES=()
+    SRCDEST_ROOT="${SRCDEST:-$ROOT/.cache/src}"
+    mkdir -p "$SRCDEST_ROOT"
     while IFS= read -r f; do
       [ -f "$f" ] || continue
-      base=$(basename "$f")
-      dest="$pkg/$base"
+      relpath=${f#"$pkg/"}
+      dest="$SRCDEST_ROOT/$relpath"
       if [ ! -e "$dest" ]; then
+        mkdir -p "$(dirname "$dest")"
         cp -a "$f" "$dest"
-        COPIED_FILES+=("$dest")
+        STAGED_SOURCES+=("$dest")
       fi
-    done < <(find "$pkg" -type f -mindepth 2 -maxdepth 6 -print)
+    done < <(find "$pkg" -type f -mindepth 2 -maxdepth 10 -print)
 
     # Use explicit destinations so makepkg writes to the cached pkg/src dirs
     (cd "$pkg" && \
       PKGDEST="$PKGDEST" SRCDEST="$SRCDEST" makepkg --noconfirm --clean --skippgpcheck --nodeps)
 
-    # Remove any temporary staged files we copied into the package root
-    for cf in "${COPIED_FILES[@]:-}"; do
-      rm -f "$cf" || true
-    done
+    # (Optional) cleanup of staged sources is intentionally omitted so the
+    # SRCDEST cache can be re-used across builds. If desired, add cleanup
+    # here to remove entries in STAGED_SOURCES after building.
     # Copy produced packages from PKGDEST into the local repo output dir
     for file in "$PKGDEST"/*.pkg.*; do
       [ -e "$file" ] || continue
