@@ -1,0 +1,34 @@
+pkgname=flashy-theme
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Flashy GTK theme POC"
+arch=(any)
+license=(MIT)
+url="https://github.com/mwillis775/flashy"
+depends=()
+source=("Flashy/gtk-3.0/gtk.css" "Flashy/index.theme" "Flashy/gnome-shell/gnome-shell.css" "Flashy/gtk-4.0/gtk.css")
+sha256sums=('5eec198c06910f95bfc08599844023d00550c5bd3da176e1b9d85edf183752f7' 'cc2e516b19dfa56e4ebc38e344605e4e0f048bb7a1e38c539604b0b472665e3e' '58225adfd0a20c3d32584e5b18bfa6de1e851b2a5c158d1d7fcabbff3777ff48' 'dff25659be67ff0fcf85ebae543e886798ffc9154aab3ac8b211428dd451911c')
+build() { return 0; }
+
+package() {
+  install -d "$pkgdir/usr/share/themes/Flashy/gtk-3.0"
+  install -m644 "$srcdir/Flashy/gtk-3.0/gtk.css" "$pkgdir/usr/share/themes/Flashy/gtk-3.0/gtk.css"
+  install -d "$pkgdir/usr/share/themes/Flashy"
+  install -m644 "$srcdir/Flashy/index.theme" "$pkgdir/usr/share/themes/Flashy/index.theme"
+  # Provide default per-user GTK overrides via /etc/skel so new users inherit the theme
+  install -d "$pkgdir/etc/skel/.config/gtk-3.0"
+  install -m644 "$srcdir/Flashy/gtk-3.0/gtk.css" "$pkgdir/etc/skel/.config/gtk-3.0/gtk.css"
+  # install GNOME Shell stylesheet (user-theme extension may be required to activate)
+  install -d "$pkgdir/usr/share/themes/Flashy/gnome-shell"
+  install -m644 "$srcdir/Flashy/gnome-shell/gnome-shell.css" "$pkgdir/usr/share/themes/Flashy/gnome-shell/gnome-shell.css"
+  # GTK4 compatibility
+  install -d "$pkgdir/usr/share/themes/Flashy/gtk-4.0"
+  install -m644 "$srcdir/Flashy/gtk-4.0/gtk.css" "$pkgdir/usr/share/themes/Flashy/gtk-4.0/gtk.css"
+  # Provide a system-wide default to use the Flashy theme (dark-only)
+  install -d "$pkgdir/etc/gtk-3.0"
+  cat > "$pkgdir/etc/gtk-3.0/settings.ini" <<'EOF'
+[Settings]
+gtk-theme-name=Flashy
+gtk-icon-theme-name=Flashy
+EOF
+}

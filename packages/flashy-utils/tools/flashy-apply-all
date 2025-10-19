@@ -1,0 +1,75 @@
+#!/usr/bin/env sh
+set -euo pipefail
+usage() {
+  cat <<EOF
+Usage: flashy-apply-all [--layout NAME] [--wallpaper FILE] [--terminal alacritty] [--system]
+Apply multiple Flashy defaults for the current user or system-wide (--system requires root).
+EOF
+}
+
+LAYOUT=""
+WALLPAPER=""
+TERMINAL=""
+PLYMOUTH=""
+SYSTEM=0
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --layout) LAYOUT="$2"; shift 2;;
+    --wallpaper) WALLPAPER="$2"; shift 2;;
+    --terminal) TERMINAL="$2"; shift 2;;
+  --plymouth) PLYMOUTH=1; shift;;
+    --system) SYSTEM=1; shift;;
+    -h|--help) usage; exit 0;;
+    *) echo "Unknown arg: $1"; usage; exit 2;;
+  esac
+done
+
+if [ -n "$LAYOUT" ]; then
+  if command -v flashy-apply-layout >/dev/null 2>&1; then
+    if [ "$SYSTEM" -eq 1 ]; then
+      flashy-apply-layout "$LAYOUT" --system || true
+    else
+      flashy-apply-layout "$LAYOUT" || true
+    fi
+  else
+    echo "flashy-apply-layout not installed"
+  fi
+fi
+
+if [ -n "$WALLPAPER" ]; then
+  if command -v flashy-set-wallpaper >/dev/null 2>&1; then
+    flashy-set-wallpaper "$WALLPAPER"
+  else
+    echo "flashy-set-wallpaper not installed"
+  fi
+fi
+
+if [ -n "$TERMINAL" ]; then
+  if [ "$TERMINAL" = "alacritty" ]; then
+    if command -v flashy-set-terminal >/dev/null 2>&1; then
+      if [ "$SYSTEM" -eq 1 ]; then
+        flashy-set-terminal --system
+      else
+        flashy-set-terminal
+      fi
+    else
+      echo "flashy-set-terminal not installed"
+    fi
+  fi
+fi
+
+# Apply plymouth theme (best-effort)
+if [ -n "$PLYMOUTH" ]; then
+  if command -v plymouth-set-default-theme >/dev/null 2>&1; then
+    echo "Setting plymouth default theme to 'flashy' (best-effort)"
+    plymouth-set-default-theme flashy || true
+    if command -v mkinitcpio >/dev/null 2>&1; then
+      echo "Regenerating initramfs with mkinitcpio -P (best-effort)"
+      mkinitcpio -P || true
+    fi
+  else
+    echo "plymouth tools not available; skipping plymouth theme set"
+  fi
+fi
+
+echo "flashy-apply-all: done"

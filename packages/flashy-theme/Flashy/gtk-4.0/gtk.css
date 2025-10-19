@@ -1,0 +1,17 @@
+/* Minimal GTK4 compatibility: reuse variables from GTK3 overrides */
+/* Explicit colors for lightweight GTK4 compatibility */
+/* background */
+/* very dark green */
+window {
+  background-color: #05140d;
+  color: #39FF14;
+}
+/* Lightweight GTK4 compatibility helpers intentionally minimal.
+   The GTK3 theme contains the richer preview/swatch rules used by the
+   welcome wizard; GTK4 apps will reuse the same palette where supported.
+*/
+button {
+  background-color: #7B1FA2;
+  color: #39FF14;
+  border-radius: 8px;
+}

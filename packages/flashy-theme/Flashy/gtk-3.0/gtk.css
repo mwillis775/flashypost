@@ -1,0 +1,128 @@
+/* Flashy — Modern Retro Dark theme
+   Dark green base, neon green primary text, purple secondary accents,
+   and orange/red tertiary accents for highlights and alerts. */
+:root {
+	--flashy-bg: #05140d;         /* very dark green */
+	--flashy-surface: #081a12;    /* slightly lighter surface */
+	--flashy-neon: #39FF14;       /* neon green main text */
+	--flashy-purple: #7B1FA2;     /* secondary accent */
+	--flashy-orange: #FF6F35;     /* tertiary accent (warm) */
+	--flashy-red: #FF3B30;        /* alert */
+	--flashy-muted: #7C9A8B;      /* muted green */
+	--flashy-radius: 8px;
+	--flashy-shadow: 0 8px 24px rgba(0,0,0,0.6);
+	--flashy-glow: rgba(57,255,20,0.10);   /* soft neon glow */
+	--flashy-focus: rgba(123,31,162,0.12); /* purple focus ring */
+}
+
+* { font-family: 'Noto Sans', system-ui, sans-serif; }
+window { background-color: var(--flashy-bg); color: var(--flashy-neon); }
+
+headerbar {
+	background-color: rgba(10, 30, 24, 0.9);
+	color: var(--flashy-neon);
+	padding-top: 8px; padding-bottom: 8px;
+}
+
+/* Buttons */
+button, .button {
+	border-radius: var(--flashy-radius);
+	background-color: var(--flashy-purple);
+	color: var(--flashy-neon);
+	border: 1px solid rgba(255,255,255,0.02);
+	padding: 8px 14px;
+	box-shadow: var(--flashy-shadow);
+}
+button:hover, .button:hover { transform: translateY(-1px); background-color: color-mix(in srgb, var(--flashy-purple) 80%, var(--flashy-neon) 20%); }
+button:active, .button:active { transform: translateY(0); }
+
+/* Primary accent (used for outlines, toggles, links) */
+.flashy-accent { color: var(--flashy-purple); }
+.flashy-highlight { background: linear-gradient(90deg, var(--flashy-orange), var(--flashy-red)); color: var(--flashy-neon); }
+
+/* Inputs */
+entry, .entry, textview { background-color: var(--flashy-surface); color: var(--flashy-neon); border: 1px solid rgba(255,255,255,0.04); padding: 8px; border-radius: calc(var(--flashy-radius) - 2px); }
+entry:focus, .entry:focus { box-shadow: 0 0 0 4px color-mix(in srgb, var(--flashy-purple) 12%, transparent); }
+
+/* Tooltips & small text */
+tooltip { background-color: var(--flashy-surface); color: var(--flashy-neon); }
+small { color: var(--flashy-muted); }
+
+/* Cards and sections */
+.flashy-card { background: var(--flashy-surface); border-radius: var(--flashy-radius); padding: 14px; box-shadow: var(--flashy-shadow); }
+.flashy-section { padding: 16px; margin-bottom: 12px; }
+
+/* Selections and progress */
+selection { background-color: rgba(57,255,20,0.12); color: var(--flashy-neon); }
+progressbar trough { background-color: rgba(255,255,255,0.03); }
+progressbar progress { background-color: var(--flashy-purple); }
+
+/* Preview and accent swatch helpers used by the welcome wizard */
+.flashy-preview {
+	border: 2px solid rgba(57,255,20,0.06);
+	border-radius: calc(var(--flashy-radius) + 2px);
+	box-shadow: 0 20px 60px rgba(3,8,6,0.75), 0 0 20px rgba(57,255,20,0.06) inset;
+	overflow: hidden;
+}
+.flashy-swatch {
+	background: var(--flashy-purple);
+	border-radius: 6px;
+	border: 1px solid rgba(255,255,255,0.03);
+	box-shadow: 0 6px 18px rgba(123,31,162,0.08);
+	min-height: 28px;
+	min-width: 80px;
+}
+
+/* Emphasized apply button style used in welcome wizard */
+button.flashy-apply-btn, .button.flashy-apply-btn {
+	background-color: color-mix(in srgb, var(--flashy-purple) 60%, var(--flashy-neon) 40%);
+	color: var(--flashy-bg);
+	font-weight: 700;
+	padding: 10px 16px;
+	border: 1px solid rgba(255,255,255,0.02);
+	box-shadow: 0 14px 36px rgba(57,255,20,0.06);
+}
+
+/* Button hover/focus polish */
+button, .button {
+	transition: transform 80ms ease, box-shadow 160ms ease, background-color 120ms ease;
+}
+button:hover, .button:hover {
+	box-shadow: 0 12px 32px rgba(57,255,20,0.06), 0 6px 20px rgba(0,0,0,0.45);
+}
+button:focus, .button:focus {
+	box-shadow: 0 0 0 6px color-mix(in srgb, var(--flashy-neon) 18%, var(--flashy-purple) 6%);
+	outline: none;
+}
+
+/* Inputs and focus states */
+entry:focus, .entry:focus, textview:focus {
+	box-shadow: 0 0 0 6px color-mix(in srgb, var(--flashy-focus) 14%, transparent);
+	border-color: color-mix(in srgb, var(--flashy-neon) 30%, var(--flashy-surface));
+}
+/* Toggle and check visuals */
+togglebutton, .togglebutton, checkbutton, .checkbutton {
+	color: var(--flashy-neon);
+}
+togglebutton:checked, .togglebutton:checked, checkbutton:checked, .checkbutton:checked {
+	background-color: color-mix(in srgb, var(--flashy-neon) 30%, var(--flashy-purple) 10%);
+	color: var(--flashy-bg);
+}
+
+/* Menu & list hover polish */
+menu, menuitem, .menuitem {
+	background: var(--flashy-surface);
+	border-radius: 6px;
+}
+menuitem:hover, .menuitem:hover {
+	background-color: rgba(57,255,20,0.03);
+}
+
+/* Links and headings */
+a, .link { color: var(--flashy-neon); text-decoration: none; }
+a:hover, .link:hover { color: var(--flashy-purple); text-shadow: 0 0 8px rgba(57,255,20,0.10); }
+span.title, label.title { text-shadow: 0 0 10px rgba(57,255,20,0.06); font-weight: 600; }
+
+/* Accessibility: clear disabled/insensitive state */
+.insensitive, .sensitive:inactive { color: rgba(207,239,224,0.35); opacity: 0.6; }
+

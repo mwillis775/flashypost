@@ -1,0 +1,34 @@
+pkgname=flashy-icons
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Flashy icon theme (POC)"
+arch=(any)
+license=(MIT)
+url="https://github.com/mwillis775/flashy"
+depends=()
+source=(
+  "Flashy/index.theme"
+  "Flashy/128x128/apps/flashy-app.svg"
+  "Flashy/scalable/apps/flashy-welcome-symbolic.svg"
+  "Flashy/scalable/apps/utilities-terminal-symbolic.svg"
+  "Flashy/scalable/apps/internet-web-browser-symbolic.svg"
+  "Flashy/scalable/places/folder-symbolic.svg"
+  "Flashy/scalable/actions/preferences-system-symbolic.svg"
+)
+sha256sums=('816ddc8fbc6e990b91594087be739a0dd843baa44dc0194ea347b020dcade70f' '1eebe6268333fdab9aedc3f8885c36abd61256c3563e6bbeadadc6724d332b0d' '54fe59b9d1501e507b3b7b6ed36ee7264b49e77a433beeba49f377e1c7061373' '6f61bb6aae32830652817407b986d9fe8d023cd3106d46080133a8215d745e48' 'a3b5a681d93388c94609cb0f6e382394411175df2431184c871e153cbfcc89f0' '98c5c2d936be7e17e646766563aded20682a154e53b1d1afbb183be0659d7861' 'ec91f85bd1b3f4dab012206b4d5467bf2a19f3730713a34e03ab3f46c37c380c')
+build() { return 0; }
+
+package() {
+  install -d "$pkgdir/usr/share/icons/Flashy/128x128/apps"
+  install -m644 "$srcdir/Flashy/128x128/apps/flashy-app.svg" "$pkgdir/usr/share/icons/Flashy/128x128/apps/flashy-app.svg"
+  install -d "$pkgdir/usr/share/icons/Flashy/scalable/apps"
+  install -m644 "$srcdir/Flashy/scalable/apps/flashy-welcome-symbolic.svg" "$pkgdir/usr/share/icons/Flashy/scalable/apps/flashy-welcome-symbolic.svg"
+  install -m644 "$srcdir/Flashy/scalable/apps/utilities-terminal-symbolic.svg" "$pkgdir/usr/share/icons/Flashy/scalable/apps/utilities-terminal-symbolic.svg"
+  install -m644 "$srcdir/Flashy/scalable/apps/internet-web-browser-symbolic.svg" "$pkgdir/usr/share/icons/Flashy/scalable/apps/internet-web-browser-symbolic.svg"
+  install -d "$pkgdir/usr/share/icons/Flashy/scalable/places"
+  install -m644 "$srcdir/Flashy/scalable/places/folder-symbolic.svg" "$pkgdir/usr/share/icons/Flashy/scalable/places/folder-symbolic.svg"
+  install -d "$pkgdir/usr/share/icons/Flashy/scalable/actions"
+  install -m644 "$srcdir/Flashy/scalable/actions/preferences-system-symbolic.svg" "$pkgdir/usr/share/icons/Flashy/scalable/actions/preferences-system-symbolic.svg"
+  install -d "$pkgdir/usr/share/icons/Flashy"
+  install -m644 "$srcdir/Flashy/index.theme" "$pkgdir/usr/share/icons/Flashy/index.theme"
+}

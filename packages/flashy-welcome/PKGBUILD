@@ -1,0 +1,84 @@
+
+pkgname=flashy-welcome
+pkgver=0.3.0
+pkgrel=1
+pkgdesc="Flashy Welcome/first-run wizard (POC)"
+arch=(any)
+license=(MIT)
+url="https://github.com/mwillis775/flashy"
+depends=(zenity bash python-gobject flashy-appearance flashy-mascot flashy-utils flashy-icons)
+source=(
+  "welcome/flashy-welcome-gtk.py"
+  "welcome/flashy-welcome.desktop"
+)
+# POC: placeholders only. Replace with real sha256sums before release.
+sha256sums=('500b81bcb5ad1a4ccf71c980004595080e0fdc4e17ba7f7a9844625b9fd18906' 'd053e12e86fce12421ff69de0450dd9171e53313109e87288e078bf85d804cff')
+build() { return 0; }
+
+package() {
+  install -d "$pkgdir/usr/bin"
+  # wrapper: prefer the GTK app if available, otherwise fall back to zenity/text
+  cat > "$pkgdir/usr/bin/flashy-welcome" <<'EOF'
+#!/usr/bin/env bash
+# First-run/autostart-aware wrapper for the Flashy welcome wizard.
+FLAG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/flashy"
+FLAG_FILE="$FLAG_DIR/welcome.ran"
+if [ "$1" = "--autostart" ]; then
+  if [ -f "$FLAG_FILE" ]; then
+    exit 0
+  fi
+fi
+if command -v flashy-welcome-gtk >/dev/null 2>&1 && [ "${DISPLAY:-}" != "" ]; then
+  flashy-welcome-gtk "$@"
+  # mark as run if autostart
+  if [ "$1" = "--autostart" ]; then
+    mkdir -p "$FLAG_DIR" && touch "$FLAG_FILE" || true
+  fi
+  exit 0
+fi
+if command -v zenity >/dev/null 2>&1; then
+  CHOICE=$(zenity --list --title="Welcome to Flashy" --text="Welcome — apply the Flashy preset (modern-retro dark):" --column=Layout "flashy" ) || exit 0
+  if [ -n "$CHOICE" ]; then
+    if command -v flashy-apply-layout >/dev/null 2>&1; then
+      flashy-apply-layout "$CHOICE" || true
+    else
+      zenity --info --title="Apply layout" --text="Preset chosen: $CHOICE\nInstall 'flashy-appearance' to apply this preset."
+    fi
+  fi
+  # mark as run if autostart
+  if [ "$1" = "--autostart" ]; then
+    mkdir -p "$FLAG_DIR" && touch "$FLAG_FILE" || true
+  fi
+else
+  echo "Welcome to Flashy — Modern Retro POC."
+  echo "Preset available: flashy (modern-retro dark)"
+  echo "Run 'flashy-appearance --apply flashy' to apply the preset."
+  if [ "$1" = "--autostart" ]; then
+    mkdir -p "$FLAG_DIR" && touch "$FLAG_FILE" || true
+  fi
+fi
+EOF
+  chmod 755 "$pkgdir/usr/bin/flashy-welcome"
+
+  # install GTK app and assets
+  install -d "$pkgdir/usr/bin"
+  install -m755 "$srcdir/welcome/flashy-welcome-gtk.py" "$pkgdir/usr/bin/flashy-welcome-gtk"
+  install -d "$pkgdir/usr/share/flashy/welcome"
+  # Only install the Flashy preview used by the wizard to avoid bundling
+  # legacy preview assets for other presets.
+  if [ -f "$srcdir/welcome/assets/preview-flashy.svg" ]; then
+    install -Dm644 "$srcdir/welcome/assets/preview-flashy.svg" "$pkgdir/usr/share/flashy/welcome/preview-flashy.svg"
+  fi
+  cat > "$pkgdir/usr/share/flashy/welcome/README" <<'EOF'
+Flashy Welcome POC
+This package provides a GTK first-run wizard and assets used during onboarding.
+EOF
+  # desktop entries
+  install -d "$pkgdir/etc/xdg/autostart"
+  install -m644 "$srcdir/welcome/flashy-welcome.desktop" "$pkgdir/etc/xdg/autostart/flashy-welcome.desktop"
+  install -d "$pkgdir/usr/share/applications"
+  install -m644 "$srcdir/welcome/flashy-welcome.desktop" "$pkgdir/usr/share/applications/flashy-welcome.desktop"
+  # Ensure new users created on install will see the first-run wizard
+  install -d "$pkgdir/etc/skel/.config/autostart"
+  install -m644 "$srcdir/welcome/flashy-welcome.desktop" "$pkgdir/etc/skel/.config/autostart/flashy-welcome.desktop"
+}

@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Flashy
+Description=Flashy Modern Retro scripted splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/backgrounds/flashy
+ScriptFile=/usr/share/plymouth/themes/flashy/flashy.script

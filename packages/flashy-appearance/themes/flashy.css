@@ -1,0 +1,33 @@
+/* Flashy — Modern Retro (single dark preset)
+   Dark green background, neon green primary text, purple secondary accents,
+   and warm orange/red tertiary accents. This file intentionally provides
+   a minimal set of overrides used by flashy-appearance to apply a session
+   level theme for the single Flashy preset. */
+:root {
+	--flashy-bg: #05140d;         /* very dark green */
+	--flashy-surface: #081a12;    /* slightly lighter surface */
+	--flashy-neon: #39FF14;       /* neon green main text */
+	--flashy-purple: #7B1FA2;     /* secondary accent */
+	--flashy-orange: #FF6F35;     /* tertiary accent (warm) */
+	--flashy-red: #FF3B30;        /* alert */
+	--flashy-muted: #7C9A8B;      /* muted green */
+	--flashy-radius: 8px;
+}
+
+window, body { background-color: var(--flashy-bg); color: var(--flashy-neon); }
+headerbar { background-color: var(--flashy-purple); color: var(--flashy-neon); padding: 8px 10px; }
+
+/* Accent helpers for the appearance manager */
+.flashy-preview { border-radius: calc(var(--flashy-radius) + 2px); background: var(--flashy-surface); color: var(--flashy-neon); }
+.flashy-swatch { background: var(--flashy-purple); color: var(--flashy-bg); border-radius: 6px; padding: 6px; }
+
+/* Emphasized call-to-action used in the welcome wizard */
+.flashy-cta { background-color: color-mix(in srgb, var(--flashy-purple) 60%, var(--flashy-neon) 40%); color: var(--flashy-bg); font-weight: 700; padding: 10px 14px; border-radius: 8px; }
+
+button.flashy-apply-btn, .button.flashy-apply-btn {
+	background-color: color-mix(in srgb, var(--flashy-purple) 60%, var(--flashy-neon) 40%);
+	color: var(--flashy-bg);
+	font-weight: 700;
+	padding: 10px 16px;
+	border-radius: 8px;
+}

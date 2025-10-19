@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Flashy (deprecated variant)
+Comment=Deprecated variant. Use the main 'Flashy' theme (single modern-retro preset) instead.
+Type=Theme
+
+[X-GNOME-Metatheme]
+GtkTheme=Flashy
