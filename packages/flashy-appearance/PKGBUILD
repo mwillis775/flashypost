@@ -132,14 +132,14 @@ EOF
   # single-preset policy. Avoid copying other layout files that may be
   # present in the repository but are intentionally excluded from the
   # packaged experience.
-  install -Dm644 "$srcdir/layouts/flashy.dconf" "$pkgdir/usr/share/flashy/layouts/flashy.dconf"
-  install -Dm644 "$srcdir/layouts/preview-flashy.svg" "$pkgdir/usr/share/flashy/layouts/preview-flashy.svg"
+  install -Dm644 "$srcdir/flashy.dconf" "$pkgdir/usr/share/flashy/layouts/flashy.dconf"
+  install -Dm644 "$srcdir/preview-flashy.svg" "$pkgdir/usr/share/flashy/layouts/preview-flashy.svg"
 
   install -d "$pkgdir/usr/share/flashy/themes"
-  install -Dm644 "$srcdir/themes/flashy.css" "$pkgdir/usr/share/flashy/themes/flashy.css"
+  install -Dm644 "$srcdir/flashy.css" "$pkgdir/usr/share/flashy/themes/flashy.css"
   # Provide a system dconf snippet to set GDM's default theme to Flashy
-  if [ -f "$srcdir/gdm/00-flashy" ]; then
-    install -Dm644 "$srcdir/gdm/00-flashy" "$pkgdir/etc/dconf/db/gdm.d/00-flashy"
+  if [ -f "$srcdir/00-flashy" ]; then
+    install -Dm644 "$srcdir/00-flashy" "$pkgdir/etc/dconf/db/gdm.d/00-flashy"
   fi
 
   install -d "$pkgdir/usr/share/flashy/appearance"
