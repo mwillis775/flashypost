@@ -1,7 +1,0 @@
-[org/gnome/desktop/interface]
-gtk-theme='Flashy'
-icon-theme='Flashy'
-color-scheme='prefer-dark'
-
-[org/gnome/login-screen]
-picture-uri='file:///usr/share/backgrounds/flashy/splash.png'

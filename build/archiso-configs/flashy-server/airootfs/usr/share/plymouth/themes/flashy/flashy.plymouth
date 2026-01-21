@@ -1,8 +1,0 @@
-[Plymouth Theme]
-Name=Flashy Terminal
-Description=Fallout-style terminal boot splash for Flashy OS
-ModuleName=script
-
-[script]
-ImageDir=/usr/share/plymouth/themes/flashy
-ScriptFile=/usr/share/plymouth/themes/flashy/flashy.script

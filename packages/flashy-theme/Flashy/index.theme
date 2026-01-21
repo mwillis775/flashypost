@@ -1,9 +1,0 @@
-[Desktop Entry]
-Name=Flashy
-Comment=Flashy — Modern Retro Dark GTK theme
-Type=Theme
-
-[X-GNOME-Metatheme]
-GtkTheme=Flashy
-
-# Palette: dark green background, neon green foreground, purple secondary, orange/red tertiary
